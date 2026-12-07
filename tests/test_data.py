@@ -31,3 +31,12 @@ def test_download_403_message(tmp_path, monkeypatch):
     monkeypatch.setattr(data.subprocess, "run", fake_run)
     with pytest.raises(RuntimeError, match="accept the competition rules"):
         data.download(tmp_path)
+
+
+def test_download_401_message_points_to_token(tmp_path, monkeypatch):
+    def fake_run(*args, **kwargs):
+        raise subprocess.CalledProcessError(1, "kaggle", output="", stderr="401 - Unauthorized")
+
+    monkeypatch.setattr(data.subprocess, "run", fake_run)
+    with pytest.raises(RuntimeError, match="access_token"):
+        data.download(tmp_path)

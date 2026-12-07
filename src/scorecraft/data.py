@@ -42,10 +42,11 @@ def download(raw_dir: Path = DATA_RAW) -> None:
                 "Kaggle refused the download (403): accept the competition rules at "
                 f"https://www.kaggle.com/competitions/{COMPETITION}/rules and retry."
             ) from e
-        if "401" in msg or "kaggle.json" in msg:
+        if "401" in msg or "credentials" in msg.lower() or "kaggle.json" in msg:
             raise RuntimeError(
-                "Kaggle credentials missing or invalid: put your API token in "
-                "~/.kaggle/kaggle.json (Kaggle > Settings > API > Create New Token)."
+                "Kaggle credentials missing or invalid: Kaggle > Settings > API Tokens > "
+                "Generate New Token, then save the token to ~/.kaggle/access_token "
+                "(or set KAGGLE_API_TOKEN)."
             ) from e
         raise RuntimeError(f"Kaggle download failed:\n{msg}") from e
 
