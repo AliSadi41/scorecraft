@@ -47,3 +47,13 @@ def test_kaggle_test_rows_are_excluded(frame):
     extra = pd.DataFrame({"SK_ID_CURR": [5000], "TARGET": [np.nan], "IS_TRAIN": [0]})
     s = make_split(pd.concat([frame, extra]))
     assert 5000 not in set(s["SK_ID_CURR"])
+
+
+def test_train_rows_excludes_valid_and_test(frame):
+    from scorecraft.split import train_rows
+
+    split = make_split(frame)
+    rows = train_rows(frame, split)
+    held_out = set(split.loc[split["SPLIT"] != "train", "SK_ID_CURR"])
+    assert len(rows) == (split["SPLIT"] == "train").sum()
+    assert not held_out & set(rows["SK_ID_CURR"])

@@ -2,13 +2,15 @@
 -- Monthly statuses are first aggregated per bureau loan, then per applicant,
 -- so that the join never multiplies rows.
 -- STATUS: '0' = no delay, '1'..'5' = days-past-due bucket, 'C' = closed, 'X' = unknown.
+-- 'C' and 'X' carry no delinquency information: they are left out of both the
+-- worst bucket and the denominator of the late-month share.
 WITH monthly AS (
     SELECT
         SK_ID_BUREAU,
         MAX(CASE WHEN STATUS IN ('1', '2', '3', '4', '5') THEN CAST(STATUS AS INTEGER)
-                 WHEN STATUS IN ('0', 'C') THEN 0 END)          AS max_dpd_bucket,
+                 WHEN STATUS = '0' THEN 0 END)                  AS max_dpd_bucket,
         COUNT(*) FILTER (WHERE STATUS IN ('1', '2', '3', '4', '5')) AS late_months,
-        COUNT(*) FILTER (WHERE STATUS <> 'X')                       AS known_months
+        COUNT(*) FILTER (WHERE STATUS NOT IN ('C', 'X'))            AS known_months
     FROM read_parquet('{parquet_dir}/bureau_balance.parquet')
     GROUP BY SK_ID_BUREAU
 )

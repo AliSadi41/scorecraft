@@ -16,12 +16,16 @@ Expected values used by the feature tests
 - application 100004: CREDIT_INCOME_RATIO NULL (income 0), TARGET NULL, IS_TRAIN 0
 - bureau 100001: N_LOANS 2, N_ACTIVE 1, SUM_DEBT 40000, SUM_CREDIT 150000,
   DEBT_CREDIT_RATIO 40000/150000, MAX_OVERDUE_DAYS 10, SUM_OVERDUE 500, DAYS_LAST_CREDIT -300,
-  MAX_DPD_BUCKET 1, SHARE_MONTHS_LATE 1/5  (statuses 0,1,C,X,C,0 -> X excluded, 1 late of 5)
-- bureau 100003: N_LOANS 1, SUM_DEBT NULL, MAX_DPD_BUCKET NULL, SHARE_MONTHS_LATE NULL
+  MAX_DPD_BUCKET 1, SHARE_MONTHS_LATE 1/3  (statuses 0,1,C,X,C,0 -> C and X carry no
+  delinquency information, so 1 late month of 3 known)
+- bureau 100003: N_LOANS 1, SUM_DEBT NULL; its loan has only C/X months ->
+  MAX_DPD_BUCKET NULL, SHARE_MONTHS_LATE NULL
 - previous 100001: N_APPS 3, N_APPROVED 2, N_REFUSED 1, REFUSED_SHARE 1/3,
   MEAN_APP_CREDIT_RATIO mean(100000/110000, 30000/30000) (refused has AMT_CREDIT 0 -> NULL),
   DAYS_LAST_DECISION -50
-- installments 100001: N 4, SHARE_LATE 0.25, MEAN_DAYS_LATE 1.25, SHARE_UNDERPAID 0.25
+- installments 100001: 5 payment rows for 4 installments (installment 2 split in two parts).
+  Aggregated per installment first: N 4, SHARE_LATE 0.25, MEAN_DAYS_LATE 1.25,
+  SHARE_UNDERPAID 0.25 (per payment row it would wrongly be 0.4 underpaid)
 - POS 100001: MAX_DPD 3, MEAN_DPD_DEF 0, N_COMPLETED 1
 - credit card 100001: MEAN_UTILIZATION 0.65, MAX_DPD 2, N_MONTHS 2
 - credit card 100003: MEAN_UTILIZATION NULL (limit 0), N_MONTHS 1
@@ -70,7 +74,7 @@ def tables() -> dict[str, pd.DataFrame]:
     )  # fmt: skip
     bureau_balance = pd.DataFrame(
         [[5001, 0, "0"], [5001, -1, "1"], [5001, -2, "C"], [5001, -3, "X"],
-         [5002, 0, "C"], [5002, -1, "0"]],
+         [5002, 0, "C"], [5002, -1, "0"], [5003, 0, "C"], [5003, -1, "X"]],
         columns=["SK_ID_BUREAU", "MONTHS_BALANCE", "STATUS"],
     )  # fmt: skip
     previous = pd.DataFrame(
@@ -85,12 +89,14 @@ def tables() -> dict[str, pd.DataFrame]:
     )  # fmt: skip
     installments = pd.DataFrame(
         [
-            [6001, 100001, 1, -100, -105, 1000.0, 1000.0],
-            [6001, 100001, 2, -70, -70, 1000.0, 1000.0],
-            [6001, 100001, 3, -40, -35, 1000.0, 1000.0],
-            [6001, 100001, 4, -10, -12, 1000.0, 800.0],
+            [6001, 100001, 1, 1, -100, -105, 1000.0, 1000.0],
+            [6001, 100001, 1, 2, -70, -75, 1000.0, 600.0],  # installment 2 paid in two parts,
+            [6001, 100001, 1, 2, -70, -70, 1000.0, 400.0],  # on time and in full
+            [6001, 100001, 1, 3, -40, -35, 1000.0, 1000.0],
+            [6001, 100001, 1, 4, -10, -12, 1000.0, 800.0],
         ],
-        columns=["SK_ID_PREV", "SK_ID_CURR", "NUM_INSTALMENT_NUMBER", "DAYS_INSTALMENT",
+        columns=["SK_ID_PREV", "SK_ID_CURR", "NUM_INSTALMENT_VERSION",
+                 "NUM_INSTALMENT_NUMBER", "DAYS_INSTALMENT",
                  "DAYS_ENTRY_PAYMENT", "AMT_INSTALMENT", "AMT_PAYMENT"],
     )  # fmt: skip
     pos = pd.DataFrame(

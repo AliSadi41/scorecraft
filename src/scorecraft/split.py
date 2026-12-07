@@ -21,3 +21,10 @@ def make_split(
     parts = {"train": train_part, "valid": valid_part, "test": test_part}
     out = pd.concat([p[["SK_ID_CURR"]].assign(SPLIT=name) for name, p in parts.items()])
     return out.sort_values("SK_ID_CURR").reset_index(drop=True)
+
+
+def train_rows(features: pd.DataFrame, split: pd.DataFrame) -> pd.DataFrame:
+    """Rows of the training split only. Use this for any analysis that informs modelling
+    choices (EDA, feature selection) so the valid / test sets stay untouched."""
+    ids = split.loc[split["SPLIT"] == "train", "SK_ID_CURR"]
+    return features[features["SK_ID_CURR"].isin(ids)]

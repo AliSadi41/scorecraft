@@ -51,3 +51,10 @@ def test_credit_card_zero_limit_is_null_not_infinite(fixture_parquet_dir):
     assert pd.isna(cc.loc[100003, "CC_MEAN_UTILIZATION"])
     assert cc.loc[100003, "CC_N_MONTHS"] == 1
     assert not np.isinf(cc.select_dtypes("number").to_numpy(dtype=float)).any()
+
+
+def test_installments_split_payment_is_not_underpaid(fixture_parquet_dir):
+    # installment 2 is paid in two rows (600 + 400) on time: one installment, fully paid
+    r = _run("installments", fixture_parquet_dir).loc[100001]
+    assert r["INST_N"] == 4
+    assert r["INST_SHARE_UNDERPAID"] == pytest.approx(1 / 4)

@@ -31,7 +31,7 @@ varsa ham JOIN 500 satır üretir; ortalamalar ve sayımlar şişer. Bu yüzden 
 "her başvuru final tabloda tam bir kez".
 
 **LEFT JOIN, INNER değil.** Başvuranların %14'ünün kredi bürosu kaydı yok. INNER JOIN
-onları silerdi — üstelik bu grup **daha riskli** (%10,1 temerrüt, kayıtlılarda %7,7).
+onları silerdi — üstelik bu grup **daha riskli** (%10,2 temerrüt, kayıtlılarda %7,7).
 "Geçmişi yok" bilgisinin kendisi bir sinyal; `HAS_BUREAU` bayrağı bu yüzden var.
 Sayım sütunları (kredi sayısı vb.) 0'a, oran/ortalama sütunları NULL'a çevrilir:
 "0 kredisi var" doğrudur, "ortalama borcu 0" değildir.
@@ -45,8 +45,17 @@ bir değer ölçeği bozardı.
 **Sıfıra bölme.** Tüm oranlar `x / NULLIF(y, 0)`. Kart limiti 0 olan birinin "kullanım oranı"
 tanımsızdır (NULL), sonsuz değildir. Test: tabloda hiç `inf` yok.
 
-**`X` durumu.** Kredi bürosu aylık durumunda `X` = bilinmiyor. "Gecikmesiz" saymadık; paydaya
-da almadık. Bilinmeyeni iyi saymak riski olduğundan düşük gösterirdi.
+**`C` ve `X` durumları.** Kredi bürosu aylık durumunda `C` = kredi kapanmış, `X` = bilinmiyor.
+İkisi de gecikme hakkında bilgi taşımaz: ne "gecikmesiz" sayıldılar ne de gecikme oranının paydasına
+girdiler. İlk sürümde `C` paydadaydı; 13,6 milyon "kapalı" ay, 7,5 milyon gerçek "gecikmesiz" aydan
+fazla olduğu için eski kredisi olanların gecikme oranı yapay olarak sulanıyordu. Gözden geçirmede
+yakalandı ve testle sabitlendi.
+
+**Parçalı ödemeler.** Bir taksit birden çok satırda (ör. 600 + 400) ödenebiliyor. İlk sürüm her
+satırı ayrı taksit sayıyordu, bu yüzden her parça "eksik ödendi" görünüyordu: oran %9,5 çıkıyordu,
+gerçekte %0,6. Düzeltme: önce taksit düzeyinde (`SK_ID_PREV`, `NUM_INSTALMENT_VERSION`,
+`NUM_INSTALMENT_NUMBER`) ödemeleri topla, sonra başvurana indir. Ders: bir tablonun "1 satırı neyi
+temsil ediyor?" sorusunu her zaman sor — satır ≠ olay olabilir.
 
 **Cinsiyet neden ayrı?** Kadın ve erkek temerrüt oranları farklı (%7,0 / %10,1). Model bunu
 kullanırsa ayrımcılık yapmış olur (yasal ve etik sorun). Modelden çıkarıyoruz ama saklıyoruz,
@@ -56,11 +65,12 @@ O yüzden kontrol ayrıca yapılacak.)
 
 **Katmanlı bölme.** Pozitif sınıf %8 olduğu için rastgele bölmede kümeler arasında oran oynayabilir.
 `stratify=TARGET` ile üç kümede de tam %8,07. Sabit `seed=42` → her çalıştırmada aynı bölünme.
-Test kümesine model seçimi bitene kadar **dokunmuyoruz**.
+Test kümesine model seçimi bitene kadar **dokunmuyoruz** — EDA bile yalnız eğitim kümesinde
+(`train_rows`) yapılıyor; yoksa "hangi değişken güçlü" kararını test verisine bakarak vermiş oluruz.
 
 ## EDA'dan ilk bulgular (`reports/data_summary.md`)
 - En güçlü tek değişkenler dış kredi skorları (`EXT_SOURCE_*`, ortalamaları Gini 0,43).
-  En düşük ondalıkta temerrüt %22,9, en yüksekte %2,0.
+  En düşük ondalıkta temerrüt %22,8, en yüksekte %2,1.
 - Kart kullanım oranı güçlü (Gini 0,26) ama yalnız kartı olanlarda ölçülüyor — seçilim etkisine dikkat.
 - 159 sütunun 45'inde eksik oranı %50'nin üstünde (çoğu konut bilgisi) → skorkartta WoE ile
   "eksik" ayrı bir grup olarak ele alınacak.
@@ -89,5 +99,7 @@ Test kümesine model seçimi bitene kadar **dokunmuyoruz**.
    Bu yüzden kararların gruplara göre onay/kötü oranları ayrıca raporlanacak.
 8. **Neden test kümesine dokunmuyorsun?** Model seçimini doğrulama kümesinde yapıyoruz; test yalnız
    en sonda bir kez, gerçekçi performans tahmini için kullanılır.
-9. **Veri neden repoda yok?** Kaggle yarışma kuralları veriyi yeniden dağıtmayı yasaklıyor;
+9. **Projede bulduğun bir veri hatası?** Parçalı taksit ödemeleri: satır düzeyinde hesaplayınca
+   eksik ödeme oranı 17 kat şişiyordu. Taksit düzeyinde toplayıp düzelttim, testle sabitledim.
+10. **Veri neden repoda yok?** Kaggle yarışma kuralları veriyi yeniden dağıtmayı yasaklıyor;
    repoda yalnız kod ve özet (agregat) istatistikler var.

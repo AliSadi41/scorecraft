@@ -30,9 +30,12 @@ Kaggle CSV ─► Parquet ─► DuckDB SQL (one query per table, aggregated per
 
 - History tables are aggregated **before** joining, so every application appears exactly once.
 - Applicants without bureau / previous history are kept (`HAS_BUREAU`, `HAS_PREV` flags):
-  they default more often (10.1 % vs 7.7 %).
+  they default more often (10.2 % vs 7.7 %).
 - `DAYS_EMPLOYED = 365243` (dataset code for "not employed / pensioner") becomes NULL
   plus a flag; ratios use `NULLIF` so a zero denominator gives NULL, never infinity.
+- Partial payments are summed per instalment before measuring lateness / underpayment
+  (per payment row, "underpaid" would be inflated from 0.6 % to 9.5 %); closed (`C`) and
+  unknown (`X`) bureau months carry no delinquency information and are excluded.
 - `CODE_GENDER` is **not** a model input; it is stored separately for the fairness check.
 - Fixed, target-stratified 70 / 15 / 15 train / valid / test split (`seed = 42`).
 
@@ -51,7 +54,7 @@ uv run python -m scorecraft download   # ~690 MB into data/raw
 uv run python -m scorecraft parquet
 uv run python -m scorecraft features
 uv run python -m scorecraft split
-uv run python notebooks/01_eda.py      # writes reports/data_summary.md
+uv run python notebooks/01_eda.py      # training split only -> reports/data_summary.md
 uv run pytest
 ```
 
