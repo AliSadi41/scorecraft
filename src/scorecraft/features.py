@@ -13,14 +13,28 @@ def run_sql(
 ) -> duckdb.DuckDBPyRelation:
     """Run ``sql/<name>.sql`` with ``{parquet_dir}`` filled in."""
     query = (SQL_DIR / f"{name}.sql").read_text(encoding="utf-8")
-    return con.sql(query.replace("{parquet_dir}", Path(parquet_dir).as_posix()))
+    return con.sql(query.replace("{parquet_dir}", sql_path(parquet_dir)))
+
+
+def sql_path(path: Path) -> str:
+    """Path as the inside of a single-quoted SQL string literal."""
+    return Path(path).as_posix().replace("'", "''")
 
 
 HISTORY_QUERIES: tuple[str, ...] = ("bureau", "previous", "installments", "pos_cash", "credit_card")
 
 
-def _is_count(col: str) -> bool:
-    return col.endswith("_N") or "_N_" in col
+# Count columns: NULL after the LEFT JOIN means "no history", i.e. 0.
+COUNT_COLS: tuple[str, ...] = (
+    "BUR_N_LOANS",
+    "BUR_N_ACTIVE",
+    "PREV_N_APPS",
+    "PREV_N_APPROVED",
+    "PREV_N_REFUSED",
+    "INST_N",
+    "POS_N_COMPLETED",
+    "CC_N_MONTHS",
+)
 
 
 def build_features(parquet_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -30,7 +44,7 @@ def build_features(parquet_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     on SK_ID_CURR keeps every application exactly once. Applicants without any
     history get 0 for count columns and NULL for everything else.
     """
-    pq = Path(parquet_dir).as_posix()
+    pq = sql_path(parquet_dir)
     with duckdb.connect() as con:
         con.register("app", run_sql(con, "application", parquet_dir))
         for name in HISTORY_QUERIES:
@@ -48,6 +62,5 @@ def build_features(parquet_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
 
     features["HAS_BUREAU"] = features["BUR_N_LOANS"].notna().astype("int8")
     features["HAS_PREV"] = features["PREV_N_APPS"].notna().astype("int8")
-    counts = [c for c in features.columns if _is_count(c)]
-    features[counts] = features[counts].fillna(0).astype("int64")
+    features[list(COUNT_COLS)] = features[list(COUNT_COLS)].fillna(0).astype("int64")
     return features, protected

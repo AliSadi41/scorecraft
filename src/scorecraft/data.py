@@ -6,6 +6,7 @@ from pathlib import Path
 
 import duckdb
 
+from scorecraft.features import sql_path
 from scorecraft.paths import DATA_PARQUET, DATA_RAW
 
 COMPETITION = "home-credit-default-risk"
@@ -64,8 +65,8 @@ def to_parquet(
     counts: dict[str, int] = {}
     with duckdb.connect() as con:
         for t in tables:
-            src = (Path(raw_dir) / f"{t}.csv").as_posix()
-            dst = (out_dir / f"{t}.parquet").as_posix()
+            src = sql_path(Path(raw_dir) / f"{t}.csv")
+            dst = sql_path(out_dir / f"{t}.parquet")
             con.execute(
                 f"COPY (SELECT * FROM read_csv_auto('{src}', sample_size=-1)) "
                 f"TO '{dst}' (FORMAT parquet)"

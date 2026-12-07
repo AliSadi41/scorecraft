@@ -13,6 +13,12 @@ dependencies = [
     "scikit-learn>=1.9.1",
     "six>=1.17.0",
     "matplotlib>=3.11.2",
+    "optbinning>=1.1.0",
+    "lightgbm>=4.7.0",
+    "shap>=0.54.1",
+    "mlflow-skinny>=3.18.0",
+    "optuna>=5.1.0",
+    "ortools>=9.4,<10",
 ]
 
 [dependency-groups]

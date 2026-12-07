@@ -12,7 +12,7 @@ def app(fixture_parquet_dir) -> pd.DataFrame:
 
 
 def test_train_and_test_rows_are_stacked(app):
-    assert len(app) == 4
+    assert len(app) == 5
     assert app["IS_TRAIN"].sum() == 3
     assert pd.isna(app.loc[100004, "TARGET"])
     assert app.loc[100002, "TARGET"] == 1
@@ -51,3 +51,17 @@ def test_ext_source_summary(app):
     assert app.loc[100002, "EXT_SOURCE_NNULL"] == 1
     assert pd.isna(app.loc[100003, "EXT_SOURCE_MEAN"])
     assert app.loc[100003, "EXT_SOURCE_NNULL"] == 0
+
+
+def test_employed_flag_zero_when_days_employed_null(app):
+    assert pd.isna(app.loc[100005, "DAYS_EMPLOYED"])
+    assert app.loc[100005, "FLAG_EMPLOYED_ANOM"] == 0
+
+
+def test_run_sql_path_with_quote(fixture_parquet_dir, tmp_path):
+    import shutil
+
+    quoted = tmp_path / "o'brien"
+    shutil.copytree(fixture_parquet_dir, quoted)
+    with duckdb.connect() as con:
+        assert len(run_sql(con, "application", quoted).df()) == 5

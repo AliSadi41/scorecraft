@@ -9,7 +9,7 @@ SELECT
     * EXCLUDE (CODE_GENDER, DAYS_EMPLOYED),
     -- 365243 days (~1000 years) is the dataset's code for "not employed / pensioner"
     NULLIF(DAYS_EMPLOYED, 365243)                        AS DAYS_EMPLOYED,
-    CAST(DAYS_EMPLOYED = 365243 AS INTEGER)              AS FLAG_EMPLOYED_ANOM,
+    COALESCE(CAST(DAYS_EMPLOYED = 365243 AS INTEGER), 0) AS FLAG_EMPLOYED_ANOM,
     -NULLIF(DAYS_EMPLOYED, 365243) / 365.25              AS EMPLOYED_YEARS,
     -DAYS_BIRTH / 365.25                                 AS AGE_YEARS,
     AMT_CREDIT  / NULLIF(AMT_INCOME_TOTAL, 0)            AS CREDIT_INCOME_RATIO,

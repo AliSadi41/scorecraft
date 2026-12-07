@@ -14,6 +14,7 @@ Expected values used by the feature tests
 - application 100003: DAYS_EMPLOYED NULL, FLAG_EMPLOYED_ANOM 1, CREDIT_GOODS_RATIO NULL,
   EXT_SOURCE_MEAN NULL, EXT_SOURCE_NNULL 0
 - application 100004: CREDIT_INCOME_RATIO NULL (income 0), TARGET NULL, IS_TRAIN 0
+- application 100005 (test): DAYS_EMPLOYED NULL -> FLAG_EMPLOYED_ANOM 0
 - bureau 100001: N_LOANS 2, N_ACTIVE 1, SUM_DEBT 40000, SUM_CREDIT 150000,
   DEBT_CREDIT_RATIO 40000/150000, MAX_OVERDUE_DAYS 10, SUM_OVERDUE 500, DAYS_LAST_CREDIT -300,
   MAX_DPD_BUCKET 1, SHARE_MONTHS_LATE 1/3  (statuses 0,1,C,X,C,0 -> C and X carry no
@@ -59,7 +60,9 @@ def tables() -> dict[str, pd.DataFrame]:
     )  # fmt: skip
     test = pd.DataFrame(
         [[100004, "Cash loans", "M", "Y", 0.0, 100000.0, 5000.0, 100000.0,
-          -15000, -2000, 0.4, 0.4, 0.4]],
+          -15000, -2000, 0.4, 0.4, 0.4],
+         [100005, "Cash loans", "F", "N", 90000.0, 90000.0, 4500.0, 90000.0,
+          -16000, NA, NA, NA, NA]],
         columns=[c for c in APP_COLS if c != "TARGET"],
     )  # fmt: skip
     bureau = pd.DataFrame(
