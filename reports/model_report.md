@@ -8,7 +8,7 @@ Train / validation / test: 215,257 / 46,127 / 46,127 applications. Model choices
 
 | Model | Gini (valid) | Gini (test) | KS (test) | Brier (test) | PSI train→test |
 |---|---|---|---|---|---|
-| Scorecard (WoE + LogReg) | 0.509 | 0.508 | 0.378 | 0.0682 | 0.0003 |
+| Scorecard (WoE + LogReg) | 0.508 | 0.506 | 0.378 | 0.0682 | 0.0002 |
 | LightGBM | 0.565 | 0.565 | 0.426 | 0.0660 | 0.0008 |
 
 Gini = 2·AUC − 1. KS = largest gap between the cumulative bad and good score distributions. PSI < 0.10 means the score distribution is stable.
@@ -21,7 +21,7 @@ Approve when PD ≤ cut-off. A good loan earns **15%** of the credit amount, a d
 
 | Model | Cut-off (PD) | Approval rate | Bad rate among approved | Test profit |
 |---|---|---|---|---|
-| Scorecard (WoE + LogReg) | 0.24 | 94.9% | 6.8% | 2,933.9 M |
+| Scorecard (WoE + LogReg) | 0.23 | 94.3% | 6.7% | 2,934.9 M |
 | LightGBM | 0.25 | 94.3% | 6.4% | 2,972.0 M |
 
 ![Strategy](figures/strategy.png)
@@ -32,10 +32,10 @@ Approve when PD ≤ cut-off. A good loan earns **15%** of the credit amount, a d
 
 | Margin | Cut-off | Approval rate | Bad rate | Test profit |
 |---|---|---|---|---|
-| 5% | 0.10 | 73.7% | 4.4% | 611.0 M |
-| 10% | 0.19 | 91.1% | 6.2% | 1,720.2 M |
-| 15% | 0.24 | 94.9% | 6.8% | 2,933.9 M |
-| 25% | 0.36 | 98.7% | 7.6% | 5,455.0 M |
+| 5% | 0.10 | 73.7% | 4.4% | 609.7 M |
+| 10% | 0.18 | 89.9% | 6.0% | 1,720.5 M |
+| 15% | 0.23 | 94.3% | 6.7% | 2,934.9 M |
+| 25% | 0.37 | 98.9% | 7.7% | 5,452.7 M |
 
 **LightGBM**
 
@@ -56,8 +56,8 @@ Adverse impact ratio = group approval rate / highest group approval rate; below 
 
 | Group | Applicants | Approval rate | Bad rate among approved | Adverse impact ratio |
 |---|---|---|---|---|
-| F | 30,390 | 95.9% | 6.0% | 1.00 |
-| M | 15,735 | 93.1% | 8.4% | 0.97 |
+| F | 30,390 | 95.4% | 5.9% | 1.00 |
+| M | 15,735 | 92.2% | 8.3% | 0.97 |
 
 **LightGBM**
 
@@ -72,10 +72,10 @@ Adverse impact ratio = group approval rate / highest group approval rate; below 
 
 | Main reason | Share of declines |
 |---|---|
-| Low external credit score (source 3) | 53.7% |
-| Low external credit score (source 2) | 43.0% |
-| Low external credit score (source 1) | 2.4% |
-| Low external credit bureau scores | 0.7% |
+| Low external credit score (source 3) | 52.1% |
+| Low external credit score (source 2) | 43.9% |
+| Low external credit score (source 1) | 2.7% |
+| Low external credit bureau scores | 1.0% |
 | High credit card utilisation | 0.2% |
 
 **LightGBM**
@@ -90,7 +90,7 @@ Adverse impact ratio = group approval rate / highest group approval rate; below 
 
 ## Scorecard
 
-20 features; full points table in [`scorecard_points.md`](scorecard_points.md). Scale: 600 points = 50:1 good:bad odds, +20 points doubles the odds.
+17 features; full points table in [`scorecard_points.md`](scorecard_points.md). Scale: 600 points = 50:1 good:bad odds, +20 points doubles the odds.
 
 ## LightGBM
 

@@ -44,12 +44,13 @@ with hand-computed expected values, so CI never needs the real data.
 
 ## Results
 
-Both models are trained on the same split. Feature selection, tuning and the approval
-cut-off use the **validation** set only; the **test** set (46,127 applications) is scored once.
+Both models are trained on the same split. Binning and feature selection use the **train**
+set; tuning, early stopping and the approval cut-off use **validation**; the **test** set
+(46,127 applications) is scored once, at the end.
 
 | Model | Gini (valid) | Gini (test) | KS (test) | Brier (test) | PSI train→test |
 |---|---|---|---|---|---|
-| Scorecard (WoE + logistic regression, 20 features) | 0.509 | 0.508 | 0.378 | 0.0682 | 0.0003 |
+| Scorecard (WoE + logistic regression, 17 features) | 0.508 | 0.506 | 0.378 | 0.0682 | 0.0002 |
 | LightGBM (Optuna-tuned, monotone constraints) | 0.565 | 0.565 | 0.426 | 0.0660 | 0.0008 |
 
 - **No overfitting or leakage:** validation and test Gini are virtually identical.
@@ -61,12 +62,13 @@ cut-off use the **validation** set only; the **test** set (46,127 applications) 
 ### Profit-based cut-off
 
 Approve when PD ≤ cut-off; a repaid loan earns a 15 % margin on the credit amount, a defaulted
-loan loses LGD = 45 %. The profit-maximising cut-off found on validation is **0.24–0.25**, exactly
-the analytical break-even `margin / (margin + LGD) = 0.25` — a further sign of good calibration.
+loan loses LGD = 45 %. The profit-maximising cut-off found on validation is **0.23–0.25**,
+close to the analytical break-even `margin / (margin + LGD) = 0.25` — a further sign that the
+predicted PDs are well calibrated.
 
 | Model | Cut-off | Approval rate | Bad rate among approved |
 |---|---|---|---|
-| Scorecard | 0.24 | 94.9 % | 6.8 % |
+| Scorecard | 0.23 | 94.3 % | 6.7 % |
 | LightGBM | 0.25 | 94.3 % | 6.4 % |
 
 With a 5 % margin the cut-off drops to 0.10 and approval to ~75 %: the
@@ -78,15 +80,16 @@ the business assumption drives the decision.
 ### Fairness
 
 Gender is not a model input. At the chosen cut-off the adverse impact ratio is **0.97**
-(women 95.9 % vs men 93.1 % approval; the four-fifths rule flags < 0.80). Approved men still
-default more often (8.4 % vs 6.0 %), a reminder that equal approval rates and equal calibration
+(women 95.4 % vs men 92.2 % approval for the scorecard; the four-fifths rule flags < 0.80).
+Approved men still default more often (8.3 % vs 5.9 %), a reminder that equal approval rates and equal calibration
 are different fairness criteria.
 
 ### Reason codes
 
 Every decision comes with its top reasons: points lost per feature for the scorecard, positive
 SHAP contributions for LightGBM. The most common main reason for a decline is low external
-credit-bureau scores. Full details: [`reports/model_report.md`](reports/model_report.md),
+credit-bureau scores. Every scorecard coefficient is checked to have the expected sign, so a
+safer bin never earns fewer points (three collinear features that flipped sign were removed). Full details: [`reports/model_report.md`](reports/model_report.md),
 scorecard points: [`reports/scorecard_points.md`](reports/scorecard_points.md).
 
 ## Limitations
@@ -121,6 +124,6 @@ uv run pytest
 ---
 
 **Türkçe özet:** Home Credit verisiyle banka tarzı kredi riski modeli —
-SQL ile özellik çıkarımı, skorkart (test Gini 0,508) ve LightGBM (test Gini 0,565)
+SQL ile özellik çıkarımı, skorkart (test Gini 0,506) ve LightGBM (test Gini 0,565)
 karşılaştırması, kâra dayalı onay eşiği, adillik kontrolü ve red gerekçeleri.
 API ve canlı demo geliştiriliyor.

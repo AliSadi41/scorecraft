@@ -69,8 +69,17 @@ def fit_scorecard(
         if all(abs(np.corrcoef(W[f], W[g])[0, 1]) < max_corr for g in chosen):
             chosen.append(f)
 
+    # Higher WoE = safer, so every coefficient must be negative. Collinear features can
+    # flip a sign; that would publish points where safer applicants score lower. Drop the
+    # weakest wrong-sign feature and refit until all signs are right.
+    while True:
+        logreg = LogisticRegression(C=1.0, max_iter=1000).fit(W[chosen], y)
+        wrong = [f for f, b in zip(chosen, logreg.coef_[0], strict=True) if b >= 0]
+        if not wrong:
+            break
+        chosen.remove(max(wrong, key=ranked.index))  # ranked by IV: drop the weakest first
     model.features = chosen
-    model.logreg = LogisticRegression(C=1.0, max_iter=1000).fit(W[chosen], y)
+    model.logreg = logreg
     return model
 
 
@@ -105,7 +114,8 @@ def points_table(model: ScorecardModel) -> pd.DataFrame:
                     "bin": str(r["Bin"]),
                     "woe": float(r["WoE"]),
                     "count": int(r["Count"]),
-                    "event_rate": float(r["Event rate"]),
+                    # an empty bin (e.g. no missing values in train) has no observed rate
+                    "event_rate": float(r["Event rate"]) if r["Count"] > 0 else np.nan,
                 }
             )
     t = pd.DataFrame(rows)

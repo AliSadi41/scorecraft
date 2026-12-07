@@ -2,11 +2,13 @@
 
 ## Skorkart nedir?
 Her başvurana bir **puan** veren, puanın hangi özellikten geldiğini tablo hâlinde gösteren model.
-Örnek: "Dış kredi skoru 0,2'nin altında → 18 puan, 0,6'nın üstünde → 71 puan". Başvuranın puanı,
+Gerçek örnek (`reports/scorecard_points.md`): ortalama dış kredi skoru 0,25'in altında → 22 puan,
+0,72'nin üstünde → 45 puan. Başvuranın puanı,
 her özellikten aldığı puanların **toplamıdır**. Bankalar bunu sever çünkü:
 - Kredi komitesi, denetçi ve regülatör (BDDK) tabloya bakıp modeli **anlayabilir**.
 - Müşteriye "neden reddedildim?" sorusunun cevabı doğrudan tablodan çıkar.
-- Model yıllarca kararlı çalışır; bir değişkenin etkisi beklenmedik biçimde ters dönmez.
+- Model yıllarca kararlı çalışır; bir değişkenin etkisi beklenmedik biçimde ters dönmez
+  (bunu kendiliğinden değil, işaret kontrolüyle garanti ediyoruz — aşağıda 6. adım).
 
 ## Adım adım nasıl kurduk (`src/scorecraft/scorecard.py`)
 
@@ -29,9 +31,16 @@ aykırı değerler, eksikler ve doğrusal olmayan ilişkiler tek hamlede çözü
 
 **5. Korelasyon elemesi.** Birbirine çok benzeyen (WoE korelasyonu ≥ 0,8) iki değişkenden
 yalnız IV'si yüksek olan kalır; aksi hâlde lojistik regresyonun katsayıları kararsızlaşır.
-En fazla 20 değişken.
+En fazla 20 değişken (işaret kontrolünden sonra 17 kaldı).
 
-**6. Lojistik regresyon.** WoE'ler üzerinde: `logit(PD) = α + Σ βᵢ · WoEᵢ`.
+**6. Lojistik regresyon + işaret kontrolü.** WoE'ler üzerinde: `logit(PD) = α + Σ βᵢ · WoEᵢ`.
+Yüksek WoE = güvenli olduğu için **her β negatif olmalı**. İlk sürümde 3 değişken
+(`BUR_SUM_DEBT`, `AGE_YEARS`, `NAME_INCOME_TYPE`) birbiriyle ilişkili başka değişkenler yüzünden
+**pozitif** katsayı aldı: puan tablosunda en güvenli borç grubu en riskliden *daha az* puan alıyordu.
+Hiçbir denetçi böyle bir tabloyu onaylamaz. Gözden geçirmede yakalandı; düzeltme: ters işaretli
+değişkenlerden en zayıfını (IV'si en düşük) çıkar, yeniden eğit, tüm işaretler doğru olana kadar
+tekrarla. Sonuç: 17 değişken, doğrulama Gini'si 0,509 → 0,508 (bedeli neredeyse sıfır).
+Testimiz bu durumu bilerek üreten sentetik bir veriyle (bastırıcı / suppressor değişken) kontrol ediyor.
 
 **7. Puan ölçekleme (PDO).** Olasılığı puana çeviririz:
 - `puan = offset + factor · ln(iyi:kötü oranı)`
@@ -46,7 +55,9 @@ olasılıktan hesaplanan puanla ±1 içinde.
   Oysa eksik grubunun kendi riski var. `metric_missing="empirical"` ile eksik değer kendi kutusunun
   WoE'sini alıyor — bunu da test ediyoruz.
 - **Sızıntı:** Gruplama ve WoE yalnız **eğitim** kümesinde öğrenilir.
-- **Eğitimde görülmemiş kategori:** Nötr (WoE 0) kabul edilir; hata vermez.
+- **Eğitimde görülmemiş kategori:** Veri hazırlığında (`make_splits`) eksik değere çevrilir ve
+  "Missing" kutusuna düşer. Eğitimde o değişkende hiç eksik yoksa bu kutu boştur, WoE'si 0 (nötr)
+  olur; puan tablosunda temerrüt oranı "–" gösterilir (boş kutu için "%0 risk" yazmak yanıltıcı olurdu).
 
 ## Mülakat soruları
 1. **WoE nedir, neden ham değer yerine WoE?** Kutunun iyi/kötü payı oranının logaritması.
@@ -58,4 +69,6 @@ olasılıktan hesaplanan puanla ±1 içinde.
 5. **Skorkart neden hâlâ kullanılıyor, GBM daha güçlüyken?** Açıklanabilirlik, regülasyon,
    kararlılık ve kolay uygulanma. Çoğu banka GBM'i "challenger" olarak yanında tutar.
 6. **Lojistik regresyonda katsayının işareti?** optbinning'de yüksek WoE = güvenli olduğu için
-   katsayılar negatif çıkar; puan formülü işaretten bağımsız çalışır.
+   katsayılar negatif *olmalı*. Çoklu doğrusallık bir katsayıyı pozitife çevirebilir; bu yüzden
+   eğitimden sonra işaretleri kontrol edip ters olanı çıkarıyorum. Mülakatta "skorkartını nasıl
+   doğruladın?" sorusuna iyi bir cevap.

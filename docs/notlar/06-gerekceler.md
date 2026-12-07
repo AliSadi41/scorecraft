@@ -9,8 +9,8 @@ mantığını görmek gerekir.
 ## Skorkartta: kaybedilen puan
 Her özellik için: **en iyi kutunun puanı − başvuranın aldığı puan**. En çok puan kaybettiren
 3–4 özellik, gerekçe olarak verilir.
-Gerçek örnek (`reports/scorecard_points.md`): `EXT_SOURCE_MEAN` için en iyi kutu (≥ 0,72) 40 puan,
-en kötü kutu (< 0,25) 18 puan. En kötü kutudaki başvuran bu özellikten 22 puan kaybeder; bu en büyük
+Gerçek örnek (`reports/scorecard_points.md`): `EXT_SOURCE_MEAN` için en iyi kutu (≥ 0,72) 45 puan,
+en kötü kutu (< 0,25) 22 puan. En kötü kutudaki başvuran bu özellikten 23 puan kaybeder; bu en büyük
 kayıpsa ilk gerekçe "Low external credit bureau scores" olur.
 (Puan aralığı tek başına küçük görünüyor çünkü `EXT_SOURCE_1/2/3` de skorkartta; birbiriyle ilişkili
 değişkenler etkiyi paylaşıyor.)
@@ -28,7 +28,7 @@ SHAP her tahmini, her özelliğin katkılarının toplamına ayırır (log-odds 
 - Gerekçe olarak korunan özellik (cinsiyet) asla çıkamaz, çünkü modelde yok.
 
 ## Gerçek veride ne çıktı? (testte reddedilenlerin ana gerekçesi)
-- Skorkart: %54 "dış skor 3 düşük", %43 "dış skor 2 düşük".
+- Skorkart: %52 "dış skor 3 düşük", %44 "dış skor 2 düşük".
 - LightGBM: %82 "dış kredi skorları düşük (ortalama)", sonra kart kullanım oranı, vade profili.
 Dış skorlar (muhtemelen kredi bürosu skorları) en güçlü sinyal olduğu için gerekçelere de hâkim.
 Gerçek bir bankada bu, "ana gerekçe hep aynı" sorununa yol açar — müşteriye daha faydalı ikinci/üçüncü

@@ -66,3 +66,40 @@ def test_unseen_category_and_nan_score_without_error(model, data):
 
 def test_valid_gini_above_noise(model, data):
     assert gini(data["valid"].y, sc.predict_pd(model, data["valid"].X)) > 0.3
+
+
+def _suppressor_data(n=8000, seed=3):
+    """B looks risky on its own (shares Z with A), but given A it lowers risk: a
+    plain logistic fit gives B a wrong-sign coefficient."""
+    from scorecraft.dataset import Split
+
+    rng = np.random.default_rng(seed)
+    z = rng.normal(size=n)
+    a = z + 0.4 * rng.normal(size=n)
+    b = z + 0.4 * rng.normal(size=n)
+    logit = -2.5 + 2.0 * a - 1.6 * b
+    y = (rng.random(n) < 1 / (1 + np.exp(-logit))).astype(int)
+    X = pd.DataFrame({"A": a, "B": b})
+    return Split(X=X, y=pd.Series(y), ids=pd.Series(np.arange(n)))
+
+
+def test_all_coefficients_have_the_expected_sign():
+    # higher WoE = safer bin, so every coefficient must be negative; a positive one
+    # would publish a points table where safer applicants get fewer points
+    model = sc.fit_scorecard(_suppressor_data(), max_corr=0.95)
+    assert (model.logreg.coef_[0] < 0).all()
+    assert model.features  # still a usable model
+
+
+def test_points_increase_with_safety(model):
+    t = sc.points_table(model)
+    t = t[(t["bin"] != "Missing") & (t["count"] > 0)]
+    for f, g in t.groupby("feature"):
+        safest, riskiest = g.loc[g["woe"].idxmax()], g.loc[g["woe"].idxmin()]
+        assert safest["points"] >= riskiest["points"], f
+
+
+def test_empty_missing_bin_has_no_default_rate(model):
+    t = sc.points_table(model)
+    empty = t[t["count"] == 0]
+    assert empty["event_rate"].isna().all()
