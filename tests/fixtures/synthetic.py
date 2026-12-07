@@ -25,6 +25,7 @@ def make_synthetic(n: int = 6000, seed: int = 0) -> dict[str, Split]:
             "DEBT_RATIO": debt,
             "AGE_YEARS": age,
             "CONTRACT": contract.astype(object),
+            "AMT_CREDIT": rng.uniform(50_000, 1_000_000, n),
             "NOISE": rng.normal(size=n),
             "EMPTY": np.nan,
         }

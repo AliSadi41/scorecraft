@@ -17,6 +17,9 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("parquet", help="convert data/raw CSV files to Parquet")
     sub.add_parser("features", help="build data/processed/features.parquet")
     sub.add_parser("split", help="write data/processed/split.parquet")
+    tr = sub.add_parser("train", help="train both models, evaluate, write reports/")
+    tr.add_argument("--trials", type=int, default=30, help="Optuna trials for LightGBM")
+    tr.add_argument("--margin", type=float, default=0.15, help="interest margin of a good loan")
     args = parser.parse_args(argv)
 
     if args.command == "download":
@@ -39,6 +42,20 @@ def main(argv: list[str] | None = None) -> None:
         split = make_split(features)
         split.to_parquet(DATA_PROCESSED / "split.parquet", index=False)
         print(split["SPLIT"].value_counts().to_string())
+    elif args.command == "train":
+        from scorecraft import pipeline, report
+        from scorecraft.dataset import load_splits
+
+        protected = pd.read_parquet(DATA_PROCESSED / "protected.parquet")
+        results = pipeline.run(load_splits(), protected, n_trials=args.trials, margin=args.margin)
+        md = report.write(results)
+        for name, m in results["models"].items():
+            t = m["test"]
+            print(
+                f"{name:>10}: test Gini {t['gini']:.4f}  KS {t['ks']:.4f}  PSI {t['psi']:.4f}"
+                f"  cut-off {m['cutoff']:.2f}"
+            )
+        print(f"report: {md}")
 
 
 if __name__ == "__main__":
