@@ -12,6 +12,7 @@ dependencies = [
     "kaggle>=1.6",
     "scikit-learn>=1.9.1",
     "six>=1.17.0",
+    "matplotlib>=3.11.2",
 ]
 
 [dependency-groups]
