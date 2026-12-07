@@ -1,6 +1,6 @@
 # Scorecraft — Credit Risk Scorecard
 
-> **Status:** work in progress.
+> **Status:** data pipeline, models and evaluation done — scoring API and live demo in progress.
 
 Scorecraft builds a bank-style credit risk model on the
 [Home Credit Default Risk](https://www.kaggle.com/competitions/home-credit-default-risk) data:
@@ -42,6 +42,65 @@ Kaggle CSV ─► Parquet ─► DuckDB SQL (one query per table, aggregated per
 Every edge case above is pinned by a test that runs on a small synthetic dataset
 with hand-computed expected values, so CI never needs the real data.
 
+## Results
+
+Both models are trained on the same split. Feature selection, tuning and the approval
+cut-off use the **validation** set only; the **test** set (46,127 applications) is scored once.
+
+| Model | Gini (valid) | Gini (test) | KS (test) | Brier (test) | PSI train→test |
+|---|---|---|---|---|---|
+| Scorecard (WoE + logistic regression, 20 features) | 0.509 | 0.508 | 0.378 | 0.0682 | 0.0003 |
+| LightGBM (Optuna-tuned, monotone constraints) | 0.565 | 0.565 | 0.426 | 0.0660 | 0.0008 |
+
+- **No overfitting or leakage:** validation and test Gini are virtually identical.
+- **The explainability trade-off is measurable:** the challenger gains ~0.06 Gini over the
+  transparent scorecard, the usual champion / challenger question a credit-risk team decides.
+- **Well calibrated:** predicted PDs match observed default rates across deciles
+  ([calibration plot](reports/figures/calibration.png)).
+
+### Profit-based cut-off
+
+Approve when PD ≤ cut-off; a repaid loan earns a 15 % margin on the credit amount, a defaulted
+loan loses LGD = 45 %. The profit-maximising cut-off found on validation is **0.24–0.25**, exactly
+the analytical break-even `margin / (margin + LGD) = 0.25` — a further sign of good calibration.
+
+| Model | Cut-off | Approval rate | Bad rate among approved |
+|---|---|---|---|
+| Scorecard | 0.24 | 94.9 % | 6.8 % |
+| LightGBM | 0.25 | 94.3 % | 6.4 % |
+
+With a 5 % margin the cut-off drops to 0.10 and approval to ~75 %: the
+[sensitivity table](reports/model_report.md#sensitivity-to-the-margin-assumption) shows how much
+the business assumption drives the decision.
+
+![Strategy curve](reports/figures/strategy.png)
+
+### Fairness
+
+Gender is not a model input. At the chosen cut-off the adverse impact ratio is **0.97**
+(women 95.9 % vs men 93.1 % approval; the four-fifths rule flags < 0.80). Approved men still
+default more often (8.4 % vs 6.0 %), a reminder that equal approval rates and equal calibration
+are different fairness criteria.
+
+### Reason codes
+
+Every decision comes with its top reasons: points lost per feature for the scorecard, positive
+SHAP contributions for LightGBM. The most common main reason for a decline is low external
+credit-bureau scores. Full details: [`reports/model_report.md`](reports/model_report.md),
+scorecard points: [`reports/scorecard_points.md`](reports/scorecard_points.md).
+
+## Limitations
+
+- **Selection bias / no reject inference:** the data only contains loans Home Credit approved,
+  so the outcome of previously rejected applicants is unknown. The ~95 % approval rate is a
+  re-ranking of an already screened population, not of the raw application flow.
+- **Profit assumptions** (margin, LGD = 45 %, EAD = credit amount) are illustrative; a bank
+  would use its own funding cost, pricing and recovery data.
+- **Same-period data:** PSI is near zero because train and test come from the same period; a
+  real deployment would be monitored on out-of-time data.
+- **Competition data:** usable only under the Kaggle competition rules; no data or
+  real-data model is published here.
+
 ## Reproduce
 
 Requires [uv](https://docs.astral.sh/uv/) and a Kaggle API token
@@ -55,11 +114,13 @@ uv run python -m scorecraft parquet
 uv run python -m scorecraft features
 uv run python -m scorecraft split
 uv run python notebooks/01_eda.py      # training split only -> reports/data_summary.md
+uv run python -m scorecraft train      # both models -> reports/model_report.md (~45 min)
 uv run pytest
 ```
 
 ---
 
 **Türkçe özet:** Home Credit verisiyle banka tarzı kredi riski modeli —
-SQL ile özellik çıkarımı, skorkart ve LightGBM karşılaştırması, kâra dayalı
-onay eşiği, red gerekçeleri, API ve canlı demo. (Geliştirme sürüyor.)
+SQL ile özellik çıkarımı, skorkart (test Gini 0,508) ve LightGBM (test Gini 0,565)
+karşılaştırması, kâra dayalı onay eşiği, adillik kontrolü ve red gerekçeleri.
+API ve canlı demo geliştiriliyor.
