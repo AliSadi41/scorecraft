@@ -1,0 +1,101 @@
+import json
+import math
+import subprocess
+import sys
+
+import pandas as pd
+import pytest
+
+from scorecraft import explain
+from scorecraft import scorecard as sc
+from scorecraft.card_export import export_card
+from scorecraft.serving.card import load_card
+from tests.fixtures.synthetic import make_synthetic
+
+
+@pytest.fixture(scope="module")
+def data():
+    return make_synthetic()
+
+
+@pytest.fixture(scope="module")
+def model(data):
+    return sc.fit_scorecard(data["train"])
+
+
+@pytest.fixture(scope="module")
+def card(model, tmp_path_factory):
+    path = tmp_path_factory.mktemp("card") / "card.json"
+    path.write_text(json.dumps(export_card(model, 0.2, {"trained_on": "synthetic"})))
+    return load_card(path)
+
+
+def rows(X: pd.DataFrame) -> list[dict]:
+    return X.astype(object).where(X.notna(), None).to_dict("records")
+
+
+def test_card_matches_scorecard_pd(model, card, data):
+    X = data["test"].X
+    p = sc.predict_pd(model, X)
+    s = sc.score_from_pd(p)
+    for r, pi, si in zip(rows(X), p, s, strict=True):
+        d = card.score(r)
+        assert abs(d.pd - pi) < 1e-9
+        assert abs(d.score - si) < 1e-6
+        assert d.approved == (d.pd <= 0.2)
+
+
+def test_boundary_value_same_bin(model, card, data):
+    base = data["test"].X.iloc[[0]].copy()
+    for f in card.features:
+        if f["kind"] != "numeric":
+            continue
+        for split in f["splits"]:
+            X = base.copy()
+            X[f["name"]] = split
+            expected = sc.applicant_points(model, X).iloc[0][f["name"]]
+            assert abs(card.score(rows(X)[0]).points[f["name"]] - expected) < 1e-9
+
+
+def test_unseen_category_uses_missing_bin(card, data):
+    r = rows(data["test"].X.iloc[[0]])[0]
+    unseen = card.score({**r, "CONTRACT": "qq"})
+    missing = card.score({**r, "CONTRACT": None})
+    assert unseen.points["CONTRACT"] == missing.points["CONTRACT"]
+
+
+def test_nan_is_missing(card, data):
+    r = rows(data["test"].X.iloc[[0]])[0]
+    assert (
+        card.score({**r, "AGE_YEARS": math.nan}).points["AGE_YEARS"]
+        == (card.score({**r, "AGE_YEARS": None}).points["AGE_YEARS"])
+    )
+
+
+def test_reasons_match_explain(model, card, data):
+    X = data["test"].X.iloc[:50]
+    expected = explain.scorecard_reasons(model, X)
+    for r, e in zip(rows(X), expected, strict=True):
+        assert card.score(r).reasons == e
+
+
+def test_load_card_rejects_wrong_version(model, tmp_path):
+    bad = {**export_card(model, 0.2, {}), "version": 99}
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps(bad))
+    with pytest.raises(ValueError, match="version"):
+        load_card(path)
+
+
+def test_load_card_missing_file(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        load_card(tmp_path / "missing.json")
+
+
+def test_serving_has_no_heavy_imports():
+    code = (
+        "import sys, scorecraft.serving.card, scorecraft.serving.applicant;"
+        "heavy = {'numpy', 'pandas', 'sklearn', 'optbinning', 'shap'} & set(sys.modules);"
+        "assert not heavy, heavy"
+    )
+    assert subprocess.run([sys.executable, "-c", code]).returncode == 0
