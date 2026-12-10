@@ -23,6 +23,10 @@ dependencies = [
 ]
 
 [dependency-groups]
+demo = [
+    "pydantic>=2",
+    "streamlit>=1.68.0",
+]
 dev = [
     "httpx>=0.29.0",
     "pytest>=8",
@@ -34,7 +38,7 @@ serve = [
 ]
 
 [tool.uv]
-default-groups = ["dev", "serve"]
+default-groups = ["dev", "serve", "demo"]
 
 [build-system]
 requires = ["uv_build>=0.13.8,<0.14.0"]

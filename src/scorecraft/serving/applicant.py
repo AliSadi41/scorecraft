@@ -50,7 +50,7 @@ class Applicant(BaseModel):
     )
     income: float = Field(gt=0, description="Total annual income")
     credit_amount: float = Field(gt=0, description="Requested credit amount")
-    annuity: float = Field(gt=0, description="Yearly instalment")
+    annuity: float = Field(gt=0, description="Loan annuity (regular instalment amount)")
     goods_price: float | None = Field(None, gt=0, description="Price of the goods financed")
     education: Literal[EDUCATION]
     income_type: Literal[INCOME_TYPES]
