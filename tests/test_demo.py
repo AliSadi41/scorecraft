@@ -33,3 +33,11 @@ def test_build_demo_card_end_to_end():
     assert abs(summary["teacher_gini_test"] - summary["demo_gini_test"]) < 0.10
     assert 0 < card["cutoff_pd"] < 1
     Card(**{k: card[k] for k in ("version", "scale", "cutoff_pd", "meta", "features")})
+
+
+def test_student_keeps_the_teacher_characteristics():
+    card, summary = build_demo_card(make_demo_splits(), n_synthetic=8000)
+    student = {f["name"] for f in card["features"]}
+    teacher = set(summary["teacher_features"])
+    assert student <= teacher
+    assert len(student) >= len(teacher) - 1  # at most one dropped for a wrong sign

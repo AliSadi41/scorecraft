@@ -176,3 +176,21 @@ def test_export_has_missing_reason(model):
     for f in export_card(model, 0.2, {})["features"]:
         assert f["missing_reason"] == missing_reason_text(f["name"])
         assert f["missing_reason"] != f["reason"]
+
+
+@pytest.mark.parametrize(
+    "breakage",
+    [
+        lambda f: f.pop("splits", None) or f.pop("groups", None),
+        lambda f: f["points"].pop(),
+        lambda f: f.pop("missing_points"),
+        lambda f: f.update(kind="other"),
+    ],
+)
+def test_load_card_rejects_broken_feature(model, tmp_path, breakage):
+    data = export_card(model, 0.2, {})
+    breakage(data["features"][0])
+    path = tmp_path / "broken.json"
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match=data["features"][0]["name"]):
+        load_card(path)

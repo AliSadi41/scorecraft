@@ -73,3 +73,10 @@ def test_fields_unused_by_card_are_marked():
     assert ("CREDIT_INCOME_RATIO" in used) or "not used by this card" in income
     assert "EXT_SOURCE_MEAN" in used and "not used by this card" not in ext
     assert any("not used" in c.value for c in at.caption)
+
+
+def test_missing_card_shows_error(monkeypatch, tmp_path):
+    monkeypatch.setenv("SCORECRAFT_CARD", str(tmp_path / "missing.json"))
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    assert not at.exception
+    assert any("scorecard" in e.value.lower() for e in at.error)

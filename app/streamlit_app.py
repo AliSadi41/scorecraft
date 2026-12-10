@@ -3,6 +3,7 @@
 Scores in-process with the same JSON scorecard and feature code as the API.
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -23,7 +24,7 @@ from scorecraft.serving.applicant import (  # noqa: E402
 )
 from scorecraft.serving.card import load_card  # noqa: E402
 
-CARD_PATH = ROOT / "models" / "demo_scorecard.json"
+CARD_PATH = os.environ.get("SCORECRAFT_CARD") or ROOT / "models" / "demo_scorecard.json"
 REPO = "https://github.com/AliSadi41/scorecraft"
 DISCLAIMER = "Demo model trained on synthetic applicants — not a lending decision."
 
@@ -113,8 +114,8 @@ EXAMPLES = {
 
 
 @st.cache_resource
-def card():
-    return load_card(CARD_PATH)
+def load(path: str):
+    return load_card(path)
 
 
 def fill(example: dict) -> None:
@@ -154,10 +155,15 @@ b1, b2, _ = st.columns([1, 1, 2])
 b1.button("Low-risk example", on_click=fill, args=(EXAMPLES["low"],), width="stretch")
 b2.button("High-risk example", on_click=fill, args=(EXAMPLES["high"],), width="stretch")
 
-used = {f["name"] for f in card().features}
+try:
+    card = load(str(CARD_PATH))
+except (OSError, ValueError) as e:
+    st.error(f"Could not load the scorecard ({CARD_PATH}): {e}")
+    st.stop()
+used = {f["name"] for f in card.features}
 st.caption(
     f"Fields marked “{UNUSED.strip(' ·')}” do not change the score: the published demo card "
-    f"keeps the {len(used)} most predictive of its 18 candidate characteristics."
+    f"uses {len(used)} of its 18 candidate characteristics."
 )
 
 left, right = st.columns([1, 1], gap="large")
@@ -168,7 +174,7 @@ with left, st.form("application"):
 if submitted:
     try:
         features = to_features(Applicant(**values))
-        st.session_state["result"] = card().score(features)
+        st.session_state["result"] = card.score(features)
         st.session_state.pop("error", None)
     except ValidationError as e:
         st.session_state.pop("result", None)
@@ -183,7 +189,7 @@ with right:
     if result is None:
         st.info("Fill in the application (or load an example) and press **Score application**.")
     else:
-        c = card()
+        c = card
         verdict = (
             f"PD {result.pd:.1%} {'≤' if result.approved else '>'} cut-off {c.cutoff_pd:.0%} "
             "(profit-maximising)"
@@ -224,7 +230,7 @@ with st.expander("How it works"):
   band.
 - **Synthetic training data:** the real model was trained on Home Credit competition data, which
   cannot be redistributed. A teacher scorecard trained on that data labelled synthetic applicants;
-  this published card learned from those labels only (Gini 0.476 vs 0.495 for the teacher on the
+  this published card learned from those labels only (Gini 0.480 vs 0.495 for the teacher on the
   real test split).
 - Code, evaluation and model card: [{REPO}]({REPO})
 """

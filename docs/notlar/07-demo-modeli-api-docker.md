@@ -16,7 +16,12 @@ model yok.**
 4. **Öğrenci:** yayınlanan skorkart yalnız bu sentetik veriden öğrenir.
 
 Sonuç (gerçek test kümesinde ölçüldü, `reports/demo_card.md`): öğretmen Gini **0,495**, yayınlanan
-demo kartı Gini **0,476**. Öğrenci 8 özellikle öğretmenin performansının çok yakınında.
+demo kartı Gini **0,480**. Öğrenci, öğretmenin seçtiği 11 özellikle öğretmenin performansının çok
+yakınında. Öğrenci kendi özellik seçimini yapmıyor, öğretmeninkileri alıyor: ilk denemede
+kendisi seçince, sentetik veride zayıf kalan özellikleri (bölge, vade, aktif kredi sayısı) IV
+eşiğinin altında bulup atıyordu. Kart 8 hatta 6 özelliğe düşüyor, kredi tutarı skoru hiç
+etkilemiyordu. Amaç öğretmeni taklit etmek olduğu için özellikler öğretmenden geliyor; korelasyon
+ve katsayı işareti kuralları yine uygulanıyor.
 Bu yönteme literatürde **model distillation** (bilgi damıtma) deniyor.
 
 **Dikkat çeken bir sonuç:** demo kartında "önceki başvurusu yok" ve "çalışmıyor/emekli" en yüksek
@@ -91,7 +96,7 @@ docker run -p 8000:8000 scorecraft-api
 
 ## Mülakat soruları
 1. **Gerçek veriyle eğittiğin modeli neden yayınlamadın?** Veri lisansı. Öğretmen–öğrenci ile
-   davranışı taşıdım, yayınlanan model gerçek satır görmedi. Ödünleşim: Gini 0,495 → 0,476.
+   davranışı taşıdım, yayınlanan model gerçek satır görmedi. Ödünleşim: Gini 0,495 → 0,480.
 2. **Model distillation nedir?** Büyük ya da erişimi kısıtlı bir modelin (öğretmen) çıktılarıyla,
    daha küçük ya da paylaşılabilir bir modeli (öğrenci) eğitmek.
 3. **Training–serving skew'i nasıl önledin?** Tek özellik türetme fonksiyonu ve SQL ile aynı tanımlar.

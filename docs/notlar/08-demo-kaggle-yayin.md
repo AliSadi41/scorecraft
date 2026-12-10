@@ -7,7 +7,7 @@
   yanında ayrı bir API sunucusu çalıştıramıyor. Aynı JSON kart ve aynı `to_features` kullanıldığı
   için sonuç API ile birebir aynı.
 - Kartın kullanmadığı alanlar formda "not used by this card" diye işaretli. Demo kartı 18 adaydan
-  8 özellik seçti; yaş, gelir ve bölge gibi alanlar skoru değiştirmiyor. Bunu gizlemek, kullanıcıya
+  11 özellik kullanıyor; yaş, gelir ve kredi türü skoru değiştirmiyor. Bunu gizlemek, kullanıcıya
   "gelirimi değiştirdim, skor değişmedi" şaşkınlığı yaşatırdı.
 - Test: `streamlit.testing.v1.AppTest` uygulamayı tarayıcısız çalıştırır, düğmeye basar ve çıktıyı
   okur. Düşük risk onaylanmalı, yüksek risk reddedilmeli, geçersiz girdi hata mesajı vermeli.
@@ -48,6 +48,6 @@ modeli bu belge üzerinden inceler.
    paylaştığı için sonuçlar aynı.
 4. **Model kartında neden "kapsam dışı kullanım" var?** Modelin yanlış yerde kullanılmasını önlemek:
    bu model gerçek kredi kararı için doğrulanmadı.
-5. **Demo kartı neden 18 özellikten yalnız 8'ini kullanıyor?** IV eşiği, korelasyon filtresi ve
-   katsayı işareti kontrolü zayıf ya da tekrarlayan özellikleri eledi. Daha az özellik, neredeyse
-   aynı Gini (0,476 vs öğretmen 0,495).
+5. **Demo kartı neden 18 özellikten yalnız 11'ini kullanıyor?** Öğretmen skorkart, IV eşiği,
+   korelasyon filtresi ve katsayı işareti kontrolüyle 11'ini seçti; öğrenci aynılarını kullanıyor.
+   Gini 0,480, öğretmen 0,495.

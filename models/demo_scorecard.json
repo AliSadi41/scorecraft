@@ -3,197 +3,241 @@
  "features": [
   {
    "kind": "numeric",
-   "missing_points": 73.36605566204983,
+   "missing_points": 46.95927796887995,
    "missing_reason": "No external credit score available",
    "name": "EXT_SOURCE_MEAN",
    "points": [
-    39.24990685281793,
-    48.74139141066781,
-    55.82125157065,
-    62.05623158095454,
-    66.51664275924256,
-    69.56054541771596,
-    74.49169010439738,
-    78.23273600048047,
-    85.8905468272537,
-    93.83628725186651,
-    111.09922300941376
+    19.50124704860301,
+    29.959846571531752,
+    39.89305440419944,
+    45.20755214289097,
+    47.793870045461084,
+    55.62336049114903,
+    62.81015728492879,
+    69.69987083198578,
+    73.01811007764387,
+    78.79590165227239,
+    91.41494048771563
    ],
    "reason": "Low external credit bureau scores",
    "splits": [
-    0.2555297017097473,
-    0.33625613152980804,
-    0.3687412887811661,
-    0.4256248027086258,
-    0.45335525274276733,
-    0.4809124022722244,
-    0.515280693769455,
-    0.5537660121917725,
-    0.6180925071239471,
-    0.7070629000663757
+    0.26095350086688995,
+    0.3293778747320175,
+    0.4078037887811661,
+    0.43476177752017975,
+    0.46966105699539185,
+    0.5172671675682068,
+    0.5823277235031128,
+    0.6305927038192749,
+    0.6714643836021423,
+    0.7259140312671661
    ]
   },
   {
    "kind": "numeric",
-   "missing_points": 79.08958268932508,
+   "missing_points": 63.00856602203031,
    "missing_reason": "Employment details not available",
    "name": "EMPLOYED_YEARS",
    "points": [
-    63.62730516845979,
-    65.73695219259096,
-    68.90215623792892,
-    72.1528064899273,
-    75.14763103920559,
-    77.31807284976082
+    43.30338974156271,
+    43.71006797556934,
+    46.960307949743296,
+    47.79568715930763,
+    51.942553634419966,
+    54.99973273458654,
+    60.41022761638722
    ],
    "reason": "Short time in current employment",
    "splits": [
-    0.5222882032394409,
-    4.798863887786865,
-    6.656487703323364,
-    10.172393321990967,
-    14.838223457336426
+    0.932072639465332,
+    2.5835459232330322,
+    3.3206154108047485,
+    5.456240653991699,
+    8.196303844451904,
+    12.116488456726074
    ]
   },
   {
    "kind": "numeric",
-   "missing_points": 79.67348033467364,
-   "missing_reason": "No previous applications",
-   "name": "PREV_REFUSED_SHARE",
+   "missing_points": 49.32604279190254,
+   "missing_reason": "No goods price given",
+   "name": "CREDIT_GOODS_RATIO",
    "points": [
-    71.27869443370277,
-    69.70197331038379,
-    67.78518094880468,
-    64.56865064454679,
-    62.14414621149311
+    59.92751459540792,
+    54.80562795143181,
+    53.310902787585675,
+    47.93617373176259,
+    42.123912874028775
    ],
-   "reason": "Previous applications were often refused",
+   "reason": "Credit amount exceeds the price of the goods",
    "splits": [
-    0.0736817829310894,
-    0.20686032623052597,
-    0.272002175450325,
-    0.4758203774690628
+    1.0212826132774353,
+    1.1341956853866577,
+    1.1922923922538757,
+    1.3234630227088928
    ]
   },
   {
    "kind": "numeric",
-   "missing_points": 79.29220669059826,
+   "missing_points": 59.25743331442557,
    "missing_reason": "No instalment payment history",
    "name": "INST_SHARE_LATE",
    "points": [
-    71.82322762785614,
-    69.61712541222218,
-    68.4949125579307,
-    67.38151687944182,
-    64.15858322287856
+    53.38795182506033,
+    51.32494769799184,
+    49.904123904541066,
+    47.45892804126442,
+    46.432794350782686,
+    44.176285330861305
    ],
    "reason": "Late instalment payments on previous loans",
    "splits": [
-    0.0194704607129097,
-    0.07065549492835999,
-    0.11451540514826775,
-    0.1573222056031227
+    0.003727956209331751,
+    0.0364068690687418,
+    0.07972259819507599,
+    0.13179118186235428,
+    0.198612242937088
    ]
   },
   {
    "groups": [
     [
-     "Pensioner"
-    ],
-    [
-     "State servant"
-    ],
-    [
-     "Commercial associate"
-    ],
-    [
-     "Unemployed",
-     "Working"
-    ]
-   ],
-   "kind": "categorical",
-   "missing_points": 69.93529083393074,
-   "missing_reason": "Income type not stated",
-   "name": "NAME_INCOME_TYPE",
-   "points": [
-    73.6701918032758,
-    71.04582886448672,
-    69.96833451614556,
-    68.66806697098484
-   ],
-   "reason": "Income type"
-  },
-  {
-   "kind": "numeric",
-   "missing_points": 66.6433962620927,
-   "missing_reason": "No credit bureau debt information",
-   "name": "BUR_DEBT_CREDIT_RATIO",
-   "points": [
-    76.89671674874627,
-    73.19941686475826,
-    69.98454393591305,
-    67.22356168334522,
-    62.52441686403888
-   ],
-   "reason": "High outstanding debt on other credits",
-   "splits": [
-    0.12109687551856041,
-    0.3160400837659836,
-    0.4257485270500183,
-    0.5669000446796417
-   ]
-  },
-  {
-   "groups": [
-    [
+     "Academic degree",
      "Higher education"
     ],
     [
-     "Secondary / secondary special",
-     "Academic degree"
+     "Secondary / secondary special"
     ],
     [
-     "Lower secondary",
-     "Incomplete higher"
+     "Incomplete higher",
+     "Lower secondary"
     ]
    ],
    "kind": "categorical",
-   "missing_points": 69.93529083393074,
+   "missing_points": 50.65419711901509,
    "missing_reason": "Education level not stated",
    "name": "NAME_EDUCATION_TYPE",
    "points": [
-    77.99631214070644,
-    68.15683068052388,
-    63.34241136724843
+    59.13169006408227,
+    48.33788133867766,
+    47.85356860084967
    ],
    "reason": "Education level"
   },
   {
    "kind": "numeric",
-   "missing_points": 64.00433452292316,
-   "missing_reason": "No goods price given",
-   "name": "CREDIT_GOODS_RATIO",
+   "missing_points": 58.93226231413543,
+   "missing_reason": "No previous applications",
+   "name": "PREV_REFUSED_SHARE",
    "points": [
-    77.37162327199161,
-    74.32821231467955,
-    73.3327727819138,
-    72.13103722312503,
-    71.22119164937448,
-    70.36256235220664,
-    66.03655025434425,
-    65.12986401767404,
-    61.91639345216026
+    52.00210803810396,
+    47.941476023003496,
+    42.85182132781505
    ],
-   "reason": "Credit amount exceeds the price of the goods",
+   "reason": "Previous applications were often refused",
    "splits": [
-    1.018738567829132,
-    1.0379888415336609,
-    1.0785131454467773,
-    1.0965945720672607,
-    1.1303781867027283,
-    1.173155128955841,
-    1.1904371976852417,
-    1.2327070832252502
+    0.12380972132086754,
+    0.41854603588581085
+   ]
+  },
+  {
+   "kind": "numeric",
+   "missing_points": 46.81725102655189,
+   "missing_reason": "No credit bureau debt information",
+   "name": "BUR_DEBT_CREDIT_RATIO",
+   "points": [
+    59.581683476502164,
+    54.111460371433324,
+    52.926043603685144,
+    48.449970571338525,
+    47.74372770553985,
+    45.25202574895852
+   ],
+   "reason": "High outstanding debt on other credits",
+   "splits": [
+    0.021958320401608944,
+    0.2379228100180626,
+    0.35405246913433075,
+    0.4894694685935974,
+    0.5959002375602722
+   ]
+  },
+  {
+   "groups": [
+    [
+     "Pensioner",
+     "Unemployed"
+    ],
+    [
+     "State servant"
+    ],
+    [
+     "Working"
+    ],
+    [
+     "Commercial associate"
+    ]
+   ],
+   "kind": "categorical",
+   "missing_points": 50.65419711901509,
+   "missing_reason": "Income type not stated",
+   "name": "NAME_INCOME_TYPE",
+   "points": [
+    50.75914695924724,
+    50.66268440623527,
+    50.630970112173145,
+    50.62886962348542
+   ],
+   "reason": "Income type"
+  },
+  {
+   "kind": "numeric",
+   "missing_points": 50.65419711901509,
+   "missing_reason": "Information not available: Loan term profile",
+   "name": "CREDIT_TERM",
+   "points": [
+    48.06873830778225,
+    49.53717835957384,
+    64.33677077171697
+   ],
+   "reason": "Loan term profile",
+   "splits": [
+    0.03828318789601326,
+    0.09257567301392555
+   ]
+  },
+  {
+   "kind": "numeric",
+   "missing_points": 50.65419711901509,
+   "missing_reason": "Information not available: Many active credits at other lenders",
+   "name": "BUR_N_ACTIVE",
+   "points": [
+    52.18289168175984,
+    52.08203020850398,
+    49.24575443785886,
+    42.305947473070916
+   ],
+   "reason": "Many active credits at other lenders",
+   "splits": [
+    0.5,
+    2.5,
+    3.5
+   ]
+  },
+  {
+   "kind": "numeric",
+   "missing_points": 50.65419711901509,
+   "missing_reason": "Information not available: Region and city risk rating",
+   "name": "REGION_RATING_CLIENT_W_CITY",
+   "points": [
+    55.77234619980766,
+    50.672970722951966,
+    46.98216150060613
+   ],
+   "reason": "Region and city risk rating",
+   "splits": [
+    1.5,
+    2.5
    ]
   }
  ],

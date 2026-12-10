@@ -57,7 +57,8 @@ def test_score_without_optional_history(client):
         "prev_refused_share",
         "late_payment_share",
     ]
-    r = client.post("/score", json={**BASE, **dict.fromkeys(optional)})
+    body = {**BASE, **dict.fromkeys(optional), "income_type": "Pensioner"}
+    r = client.post("/score", json=body)
     assert r.status_code == 200
 
 

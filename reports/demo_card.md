@@ -7,8 +7,8 @@ The scorecard behind the live demo and the API is **trained on synthetic applica
 | Model | Features | Gini on the real test split |
 |---|---|---|
 | Teacher (real data, demo features) | 18 candidates | 0.495 |
-| Published demo card (synthetic data) | 8 | 0.476 |
+| Published demo card (synthetic data) | 11 | 0.480 |
 
 Approval cut-off: PD ≤ **0.26** (profit-maximising on the real validation split, 15 % margin, LGD 45 %).
 
-Features in the demo card: `EXT_SOURCE_MEAN`, `EMPLOYED_YEARS`, `PREV_REFUSED_SHARE`, `INST_SHARE_LATE`, `NAME_INCOME_TYPE`, `BUR_DEBT_CREDIT_RATIO`, `NAME_EDUCATION_TYPE`, `CREDIT_GOODS_RATIO`.
+Features in the demo card: `EXT_SOURCE_MEAN`, `EMPLOYED_YEARS`, `CREDIT_GOODS_RATIO`, `INST_SHARE_LATE`, `NAME_EDUCATION_TYPE`, `PREV_REFUSED_SHARE`, `BUR_DEBT_CREDIT_RATIO`, `NAME_INCOME_TYPE`, `CREDIT_TERM`, `BUR_N_ACTIVE`, `REGION_RATING_CLIENT_W_CITY`.

@@ -7,7 +7,7 @@ Definitions follow ``sql/*.sql``. Only stdlib + pydantic: no numpy / pandas.
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
 EDUCATION = (
     "Secondary / secondary special",
@@ -61,7 +61,8 @@ FIELD_FEATURES: dict[str, tuple[str, ...]] = {
 
 
 class Applicant(BaseModel):
-    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    # strict: no "40" -> 40 or true -> 1 coercion (an int is still accepted for a float)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
 
     age_years: float = Field(ge=18, le=75, description="Age in years")
     employed_years: float | None = Field(
@@ -91,13 +92,46 @@ class Applicant(BaseModel):
         None, ge=0, le=1, description="Share of previous instalments paid late"
     )
 
-    @model_validator(mode="after")
-    def _consistent(self) -> "Applicant":
-        if self.annuity > self.credit_amount:
-            raise ValueError("annuity cannot exceed credit_amount")
-        if self.employed_years is not None and self.employed_years > self.age_years - 14:
-            raise ValueError("employed_years cannot exceed age_years - 14")
-        return self
+    # Cross-field rules are field validators so the error points at the field (loc). A field
+    # validator sees the fields declared before it in ``info.data``; absent = already invalid.
+    @field_validator("employed_years")
+    @classmethod
+    def _employment_fits_age(cls, v, info: ValidationInfo):
+        age = info.data.get("age_years")
+        if v is not None and age is not None and v > age - 14:
+            raise ValueError("cannot exceed age_years - 14")
+        return v
+
+    @field_validator("annuity")
+    @classmethod
+    def _annuity_below_credit(cls, v, info: ValidationInfo):
+        credit = info.data.get("credit_amount")
+        if credit is not None and v > credit:
+            raise ValueError("cannot exceed credit_amount")
+        return v
+
+    @field_validator("income_type")
+    @classmethod
+    def _employed_unless_not_working(cls, v, info: ValidationInfo):
+        # In the source data only pensioners / unemployed have no employment record.
+        if "employed_years" in info.data and info.data["employed_years"] is None:
+            if v not in ("Pensioner", "Unemployed"):
+                raise ValueError("employed_years is required unless Pensioner or Unemployed")
+        return v
+
+    @field_validator("bureau_debt_ratio")
+    @classmethod
+    def _debt_needs_bureau_record(cls, v, info: ValidationInfo):
+        if v is not None and info.data.get("bureau_active_loans", 0) is None:
+            raise ValueError("requires a credit-bureau record (bureau_active_loans)")
+        return v
+
+    @field_validator("late_payment_share")
+    @classmethod
+    def _late_needs_previous(cls, v, info: ValidationInfo):
+        if v is not None and info.data.get("prev_refused_share", 0) is None:
+            raise ValueError("requires previous applications (prev_refused_share)")
+        return v
 
 
 def to_features(a: Applicant) -> dict[str, float | int | str | None]:

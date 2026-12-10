@@ -54,7 +54,7 @@ def test_no_history_defaults():
 
 
 def test_not_employed_sets_flag():
-    f = to_features(Applicant(**{**BASE, "employed_years": None}))
+    f = to_features(Applicant(**{**BASE, "employed_years": None, "income_type": "Pensioner"}))
     assert f["FLAG_EMPLOYED_ANOM"] == 1
     assert f["EMPLOYED_YEARS"] is None
 
@@ -85,3 +85,34 @@ def test_field_features_cover_schema():
 
     assert set(FIELD_FEATURES) == set(Applicant.model_fields)
     assert set().union(*FIELD_FEATURES.values()) == set(DEMO_FEATURES)
+
+
+@pytest.mark.parametrize(
+    ("change", "field"),
+    [
+        ({"annuity": 600_000}, "annuity"),
+        ({"employed_years": 40, "age_years": 30}, "employed_years"),
+        ({"employed_years": None, "income_type": "Working"}, "income_type"),
+        ({"bureau_active_loans": None, "bureau_debt_ratio": 0.4}, "bureau_debt_ratio"),
+        ({"prev_refused_share": None, "late_payment_share": 0.1}, "late_payment_share"),
+    ],
+)
+def test_cross_field_errors_point_at_the_field(change, field):
+    with pytest.raises(pydantic.ValidationError) as e:
+        Applicant(**{**BASE, **change})
+    assert any(err["loc"] == (field,) for err in e.value.errors())
+
+
+def test_not_employed_allowed_for_pensioners():
+    a = Applicant(**{**BASE, "employed_years": None, "income_type": "Pensioner"})
+    assert to_features(a)["FLAG_EMPLOYED_ANOM"] == 1
+
+
+@pytest.mark.parametrize("change", [{"age_years": "40"}, {"region_rating": True}])
+def test_no_lax_type_coercion(change):
+    with pytest.raises(pydantic.ValidationError):
+        Applicant(**{**BASE, **change})
+
+
+def test_integer_accepted_for_float_fields():
+    assert Applicant(**{**BASE, "income": 200000}).income == 200000

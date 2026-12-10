@@ -108,7 +108,7 @@ scorecard is built by **teacher–student distillation**:
 | Model | Gini on the real test split |
 |---|---|
 | Teacher (real data, demo features) | 0.495 |
-| Published demo card (synthetic data, 8 features) | 0.476 |
+| Published demo card (synthetic data, 11 features) | 0.480 |
 
 The card is a plain JSON points table ([`models/demo_scorecard.json`](models/demo_scorecard.json)):
 bin edges and points per characteristic, scored with the Python standard library — no pickle, no
@@ -131,8 +131,8 @@ curl -X POST localhost:8000/score -H "Content-Type: application/json" -d '{
 ```
 
 ```json
-{"score": 579, "pd": 0.0396, "decision": "approve", "cutoff_pd": 0.26,
- "reasons": ["Low external credit bureau scores", "High outstanding debt on other credits", "..."],
+{"score": 582, "pd": 0.036, "decision": "approve", "cutoff_pd": 0.26,
+ "reasons": ["Low external credit bureau scores", "Loan term profile", "..."],
  "disclaimer": "Demo scorecard trained on synthetic applicants for illustration; not a lending decision."}
 ```
 
@@ -183,4 +183,4 @@ uv run pytest
 SQL ile özellik çıkarımı, skorkart (test Gini 0,506) ve LightGBM (test Gini 0,565)
 karşılaştırması, kâra dayalı onay eşiği, adillik kontrolü ve red gerekçeleri.
 Canlı demo ve FastAPI servisi, gerçek veriyle eğitilmiş bir öğretmen modelin etiketlediği
-sentetik başvurulardan öğrenen yayınlanabilir bir skorkart kullanır (Gini 0,476).
+sentetik başvurulardan öğrenen yayınlanabilir bir skorkart kullanır (Gini 0,480).

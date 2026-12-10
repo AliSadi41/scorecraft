@@ -7,7 +7,7 @@ _Format after Mitchell et al., "Model Cards for Model Reporting" (2019). Aggrega
 | | Champion | Challenger | Published demo card |
 |---|---|---|---|
 | Type | WoE binning + logistic regression scorecard | LightGBM (gradient-boosted trees) | WoE scorecard (JSON points table) |
-| Features | 17 (selected from 156 by IV, correlation and coefficient sign) | all 156 | 8 (from 18 form-friendly candidates) |
+| Features | 17 (selected from 156 by IV, correlation and coefficient sign) | all 156 | 11 (the teacher's characteristics, from 18 form-friendly candidates) |
 | Trained on | Home Credit training split (215,257 applications) | same | **50,000 synthetic applicants** labelled by a real-data teacher |
 | Published | no (competition data) | no | yes — `models/demo_scorecard.json`, served by the API and the demo |
 
@@ -38,7 +38,7 @@ and used only for the fairness check.
 | Scorecard | 0.506 | 0.378 | 0.0682 | 0.0002 | 0.23 | 94.3 % | 6.7 % |
 | LightGBM | 0.565 | 0.426 | 0.0660 | 0.0008 | 0.25 | 94.3 % | 6.4 % |
 | Teacher (real data, 18 demo features) | 0.495 | | | | | | |
-| Published demo card (synthetic data) | 0.476 | | | | 0.26 | | |
+| Published demo card (synthetic data) | 0.480 | | | | 0.26 | | |
 
 Kaggle late submission (LightGBM, unlabelled competition test set): **AUC 0.7749 private / 0.7817 public** (Gini 0.550 / 0.563), in line with the held-out test AUC of 0.782 (Gini 0.565).
 
@@ -67,4 +67,4 @@ attribute.
 - **External scores dominate:** the strongest signal is the external bureau scores
   (`EXT_SOURCE_*`), whose construction is unknown; most declines share that main reason.
 - **Demo card:** learned from synthetic applicants whose distributions were set by hand; it
-  imitates the teacher on the demo features (Gini 0.476 vs 0.495) but is not the production model.
+  imitates the teacher on the demo features (Gini 0.480 vs 0.495) but is not the production model.

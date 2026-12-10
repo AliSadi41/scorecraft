@@ -76,6 +76,27 @@ class Card:
         return Decision(total, pd, pd <= self.cutoff_pd, reasons[:top], points)
 
 
+def _check_feature(f: dict) -> None:
+    """Raise ValueError naming the feature if it cannot be scored."""
+    name = f.get("name", "<unnamed>")
+    try:
+        points, missing = f["points"], f["missing_points"]
+        if f["kind"] == "numeric":
+            n_bins, edges = len(f["splits"]) + 1, f["splits"]
+            ok = list(edges) == sorted(edges)
+        elif f["kind"] == "categorical":
+            n_bins, ok = len(f["groups"]), all(isinstance(g, list) for g in f["groups"])
+        else:
+            raise ValueError(f"unknown kind {f['kind']!r}")
+        if not ok or len(points) != n_bins:
+            raise ValueError("bins and points do not match")
+        if not all(isinstance(p, int | float) for p in [*points, missing]):
+            raise ValueError("points must be numbers")
+        f["reason"]  # noqa: B018 - required key
+    except (KeyError, TypeError, ValueError) as e:
+        raise ValueError(f"scorecard feature {name}: invalid ({e!r})") from None
+
+
 def load_card(path: str | Path) -> Card:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     missing = [k for k in _KEYS if k not in data]
@@ -85,4 +106,6 @@ def load_card(path: str | Path) -> Card:
         raise ValueError(
             f"scorecard version {data['version']} not supported (expected {SUPPORTED_VERSION})"
         )
+    for f in data["features"]:
+        _check_feature(f)
     return Card(**{k: data[k] for k in _KEYS})

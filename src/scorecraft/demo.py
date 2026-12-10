@@ -55,14 +55,15 @@ def _one(rng: np.random.Generator) -> Applicant:
     if income_type in ("Pensioner", "Unemployed"):
         employed = None if rng.random() < 0.9 else float(rng.uniform(0, 3))
     else:
-        employed = None if rng.random() < 0.02 else float(rng.exponential(6.0))
+        employed = float(rng.exponential(6.0))  # working types always have an employment record
     if employed is not None:
         employed = min(employed, age - 18)
     income = float(np.clip(rng.lognormal(np.log(150_000), 0.5), 30_000, 1_500_000))
     credit = float(np.clip(rng.lognormal(np.log(500_000), 0.6), 45_000, 4_000_000))
     annuity = credit * float(rng.uniform(0.03, 0.10))
     p_no_goods = 0.5 if contract == "Revolving loans" else 0.02
-    goods = _maybe(rng, credit * float(rng.uniform(0.8, 1.0)), p_no_goods)
+    # credit / goods ratio: mostly a little above 1 (fees, insurance), long right tail
+    goods = _maybe(rng, credit / (1 + 0.8 * float(rng.beta(1.2, 4))), p_no_goods)
 
     if rng.random() < P_NO_BUREAU:
         active, debt = None, None
@@ -125,7 +126,13 @@ def build_demo_card(
     X = features_frame(sample_applicants(n_synthetic, seed=seed))
     rng = np.random.default_rng(seed + 1)
     y = pd.Series((rng.random(n_synthetic) < sc.predict_pd(teacher, X)).astype(int))
-    student = sc.fit_scorecard(Split(X=X, y=y, ids=pd.Series(np.arange(n_synthetic))))
+    # The student imitates the teacher: same characteristics, no IV threshold (a weak but real
+    # teacher characteristic can fall below it on synthetic data); correlation and coefficient
+    # sign rules still apply.
+    student = sc.fit_scorecard(
+        Split(X=X[teacher.features], y=y, ids=pd.Series(np.arange(n_synthetic))),
+        min_iv=0.0,
+    )
 
     test_X = apply_categories(test.X, CATEGORY_LEVELS)
     summary = {
@@ -135,6 +142,7 @@ def build_demo_card(
         "n_synthetic": n_synthetic,
         "n_features": len(student.features),
         "features": list(student.features),
+        "teacher_features": list(teacher.features),
     }
     meta = {
         "trained_on": "synthetic",
