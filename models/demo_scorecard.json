@@ -1,0 +1,206 @@
+{
+ "cutoff_pd": 0.26,
+ "features": [
+  {
+   "kind": "numeric",
+   "missing_points": 73.36605566204983,
+   "name": "EXT_SOURCE_MEAN",
+   "points": [
+    39.24990685281793,
+    48.74139141066781,
+    55.82125157065,
+    62.05623158095454,
+    66.51664275924256,
+    69.56054541771596,
+    74.49169010439738,
+    78.23273600048047,
+    85.8905468272537,
+    93.83628725186651,
+    111.09922300941376
+   ],
+   "reason": "Low external credit bureau scores",
+   "splits": [
+    0.2555297017097473,
+    0.33625613152980804,
+    0.3687412887811661,
+    0.4256248027086258,
+    0.45335525274276733,
+    0.4809124022722244,
+    0.515280693769455,
+    0.5537660121917725,
+    0.6180925071239471,
+    0.7070629000663757
+   ]
+  },
+  {
+   "kind": "numeric",
+   "missing_points": 79.08958268932508,
+   "name": "EMPLOYED_YEARS",
+   "points": [
+    63.62730516845979,
+    65.73695219259096,
+    68.90215623792892,
+    72.1528064899273,
+    75.14763103920559,
+    77.31807284976082
+   ],
+   "reason": "Short time in current employment",
+   "splits": [
+    0.5222882032394409,
+    4.798863887786865,
+    6.656487703323364,
+    10.172393321990967,
+    14.838223457336426
+   ]
+  },
+  {
+   "kind": "numeric",
+   "missing_points": 79.67348033467364,
+   "name": "PREV_REFUSED_SHARE",
+   "points": [
+    71.27869443370277,
+    69.70197331038379,
+    67.78518094880468,
+    64.56865064454679,
+    62.14414621149311
+   ],
+   "reason": "Previous applications were often refused",
+   "splits": [
+    0.0736817829310894,
+    0.20686032623052597,
+    0.272002175450325,
+    0.4758203774690628
+   ]
+  },
+  {
+   "kind": "numeric",
+   "missing_points": 79.29220669059826,
+   "name": "INST_SHARE_LATE",
+   "points": [
+    71.82322762785614,
+    69.61712541222218,
+    68.4949125579307,
+    67.38151687944182,
+    64.15858322287856
+   ],
+   "reason": "Late instalment payments on previous loans",
+   "splits": [
+    0.0194704607129097,
+    0.07065549492835999,
+    0.11451540514826775,
+    0.1573222056031227
+   ]
+  },
+  {
+   "groups": [
+    [
+     "Pensioner"
+    ],
+    [
+     "State servant"
+    ],
+    [
+     "Commercial associate"
+    ],
+    [
+     "Unemployed",
+     "Working"
+    ]
+   ],
+   "kind": "categorical",
+   "missing_points": 69.93529083393074,
+   "name": "NAME_INCOME_TYPE",
+   "points": [
+    73.6701918032758,
+    71.04582886448672,
+    69.96833451614556,
+    68.66806697098484
+   ],
+   "reason": "Income type"
+  },
+  {
+   "kind": "numeric",
+   "missing_points": 66.6433962620927,
+   "name": "BUR_DEBT_CREDIT_RATIO",
+   "points": [
+    76.89671674874627,
+    73.19941686475826,
+    69.98454393591305,
+    67.22356168334522,
+    62.52441686403888
+   ],
+   "reason": "High outstanding debt on other credits",
+   "splits": [
+    0.12109687551856041,
+    0.3160400837659836,
+    0.4257485270500183,
+    0.5669000446796417
+   ]
+  },
+  {
+   "groups": [
+    [
+     "Higher education"
+    ],
+    [
+     "Secondary / secondary special",
+     "Academic degree"
+    ],
+    [
+     "Lower secondary",
+     "Incomplete higher"
+    ]
+   ],
+   "kind": "categorical",
+   "missing_points": 69.93529083393074,
+   "name": "NAME_EDUCATION_TYPE",
+   "points": [
+    77.99631214070644,
+    68.15683068052388,
+    63.34241136724843
+   ],
+   "reason": "Education level"
+  },
+  {
+   "kind": "numeric",
+   "missing_points": 64.00433452292316,
+   "name": "CREDIT_GOODS_RATIO",
+   "points": [
+    77.37162327199161,
+    74.32821231467955,
+    73.3327727819138,
+    72.13103722312503,
+    71.22119164937448,
+    70.36256235220664,
+    66.03655025434425,
+    65.12986401767404,
+    61.91639345216026
+   ],
+   "reason": "Credit amount exceeds the price of the goods",
+   "splits": [
+    1.018738567829132,
+    1.0379888415336609,
+    1.0785131454467773,
+    1.0965945720672607,
+    1.1303781867027283,
+    1.173155128955841,
+    1.1904371976852417,
+    1.2327070832252502
+   ]
+  }
+ ],
+ "meta": {
+  "lgd": 0.45,
+  "margin": 0.15,
+  "n_synthetic": 50000,
+  "seed": 42,
+  "teacher": "WoE scorecard fitted on the demo features of the real training split",
+  "trained_on": "synthetic"
+ },
+ "scale": {
+  "base_odds": 50,
+  "base_score": 600,
+  "pdo": 20
+ },
+ "version": 1
+}

@@ -5,8 +5,9 @@ import argparse
 import pandas as pd
 
 from scorecraft import data
+from scorecraft.dataset import load_splits
 from scorecraft.features import build_features
-from scorecraft.paths import DATA_PARQUET, DATA_PROCESSED
+from scorecraft.paths import DATA_PARQUET, DATA_PROCESSED, MODELS_DIR, REPORTS_DIR
 from scorecraft.split import make_split
 
 
@@ -20,6 +21,8 @@ def main(argv: list[str] | None = None) -> None:
     tr = sub.add_parser("train", help="train both models, evaluate, write reports/")
     tr.add_argument("--trials", type=int, default=30, help="Optuna trials for LightGBM")
     tr.add_argument("--margin", type=float, default=0.15, help="interest margin of a good loan")
+    dc = sub.add_parser("demo-card", help="publishable demo scorecard -> models/")
+    dc.add_argument("--n", type=int, default=50_000, help="number of synthetic applicants")
     args = parser.parse_args(argv)
 
     if args.command == "download":
@@ -44,7 +47,6 @@ def main(argv: list[str] | None = None) -> None:
         print(split["SPLIT"].value_counts().to_string())
     elif args.command == "train":
         from scorecraft import pipeline, report
-        from scorecraft.dataset import load_splits
 
         protected = pd.read_parquet(DATA_PROCESSED / "protected.parquet")
         results = pipeline.run(load_splits(), protected, n_trials=args.trials, margin=args.margin)
@@ -56,6 +58,17 @@ def main(argv: list[str] | None = None) -> None:
                 f"  cut-off {m['cutoff']:.2f}"
             )
         print(f"report: {md}")
+    elif args.command == "demo-card":
+        from scorecraft.demo import build_demo_card, write_demo_card
+
+        card, summary = build_demo_card(load_splits(), n_synthetic=args.n)
+        path, md = write_demo_card(card, summary, MODELS_DIR, REPORTS_DIR)
+        print(
+            f"teacher Gini (real test) {summary['teacher_gini_test']:.4f}  "
+            f"demo card Gini (real test) {summary['demo_gini_test']:.4f}  "
+            f"cut-off {summary['cutoff_pd']:.2f}"
+        )
+        print(f"card: {path}\nreport: {md}")
 
 
 if __name__ == "__main__":

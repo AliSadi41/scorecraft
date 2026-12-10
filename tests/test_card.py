@@ -99,3 +99,28 @@ def test_serving_has_no_heavy_imports():
         "assert not heavy, heavy"
     )
     assert subprocess.run([sys.executable, "-c", code]).returncode == 0
+
+
+def test_merged_category_groups_export_and_score(tmp_path):
+    """optbinning pre-bins rare (< 5 %) categories together: a multi-category group."""
+    import numpy as np
+
+    from scorecraft.dataset import Split
+
+    rng = np.random.default_rng(0)
+    n = 8000
+    cat = rng.choice(["a", "b", "c", "d", "e"], n, p=[0.47, 0.47, 0.02, 0.02, 0.02])
+    ext = rng.uniform(0, 1, n)
+    logit = -1.5 - 2 * ext + 1.2 * np.isin(cat, ["c", "d"])
+    y = pd.Series((rng.random(n) < 1 / (1 + np.exp(-logit))).astype(int))
+    X = pd.DataFrame({"EXT": ext, "CAT": pd.Categorical(cat)})
+    model = sc.fit_scorecard(Split(X, y, pd.Series(np.arange(n))))
+    data = export_card(model, 0.2, {})
+    groups = next(f["groups"] for f in data["features"] if f["name"] == "CAT")
+    assert any(len(g) > 1 for g in groups)
+    path = tmp_path / "c.json"
+    path.write_text(json.dumps(data))
+    card = load_card(path)
+    p = sc.predict_pd(model, X.iloc[:200])
+    for r, pi in zip(rows(X.iloc[:200]), p, strict=True):
+        assert abs(card.score(r).pd - pi) < 1e-9

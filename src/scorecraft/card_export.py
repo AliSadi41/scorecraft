@@ -15,9 +15,13 @@ CARD_VERSION = 1
 def _feature(model: sc.ScorecardModel, f: str, beta: float, alpha: float, k: int) -> dict:
     bv = model.binning.get_binned_variable(f)
     table = bv.binning_table.build()
-    table = table[table.index != "Totals"]
-    bins = table[~table["Bin"].isin(["Special", "Missing"])]
-    missing_woe = float(table.loc[table["Bin"] == "Missing", "WoE"].iloc[0])
+    # optbinning rows: one per bin, then "Special", "Missing", "Totals". Select by position:
+    # the "Bin" cell of a merged categorical bin holds an array, so it cannot be compared.
+    tail = [str(table.index[-1]), str(table["Bin"].iloc[-3]), str(table["Bin"].iloc[-2])]
+    if tail != ["Totals", "Special", "Missing"]:
+        raise ValueError(f"{f}: unexpected binning table layout {tail}")
+    bins = table.iloc[:-3]
+    missing_woe = float(table["WoE"].iloc[-2])
 
     def points(woe) -> list[float]:
         w = np.asarray(woe, dtype=float)
