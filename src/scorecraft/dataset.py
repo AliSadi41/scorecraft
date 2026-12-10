@@ -27,6 +27,20 @@ def categorical_columns(df: pd.DataFrame) -> list[str]:
     ]
 
 
+def train_categories(df: pd.DataFrame, train_mask: pd.Series) -> dict[str, list]:
+    """Sorted levels of every categorical column, as seen in the training rows."""
+    mask = pd.Series(train_mask, index=df.index).astype(bool)
+    return {c: sorted(df.loc[mask, c].dropna().unique()) for c in categorical_columns(df)}
+
+
+def apply_categories(df: pd.DataFrame, categories: dict[str, list]) -> pd.DataFrame:
+    """Copy of ``df`` with each listed column as ``category``; unknown values become NaN."""
+    out = df.copy()
+    for c, levels in categories.items():
+        out[c] = pd.Categorical(out[c].where(out[c].isin(levels)), categories=levels)
+    return out
+
+
 def make_splits(features: pd.DataFrame, split: pd.DataFrame) -> dict[str, Split]:
     """Join the split table and return one ``Split`` per set.
 
@@ -34,12 +48,8 @@ def make_splits(features: pd.DataFrame, split: pd.DataFrame) -> dict[str, Split]
     a value never seen in train becomes NaN in valid / test (as in production).
     """
     df = features.merge(split, on="SK_ID_CURR", how="inner").sort_values("SK_ID_CURR")
-    cats = categorical_columns(features)
-    train_mask = df["SPLIT"] == "train"
-    for c in cats:
-        levels = sorted(df.loc[train_mask, c].dropna().unique())
-        known = df[c].where(df[c].isin(levels))  # unseen in train -> NaN
-        df[c] = pd.Categorical(known, categories=levels)
+    levels = train_categories(df.drop(columns="SPLIT"), df["SPLIT"] == "train")
+    df = apply_categories(df, levels)
 
     x_cols = [c for c in features.columns if c not in NON_FEATURE_COLS]
     out = {}

@@ -43,6 +43,8 @@ def calibration_table(y, p, bins: int = 10) -> pd.DataFrame:
 def psi(expected, actual, bins: int = 10) -> float:
     """Population Stability Index of ``actual`` against ``expected`` (cuts from expected)."""
     expected, actual = np.asarray(expected, float), np.asarray(actual, float)
+    if expected.size == 0 or actual.size == 0:
+        raise ValueError("psi needs non-empty expected and actual arrays")
     edges = np.unique(np.quantile(expected, np.linspace(0, 1, bins + 1))[1:-1])
     e = np.bincount(np.digitize(expected, edges), minlength=len(edges) + 1) / len(expected)
     a = np.bincount(np.digitize(actual, edges), minlength=len(edges) + 1) / len(actual)
@@ -63,6 +65,10 @@ def strategy_table(
     A good loan earns ``margin * EAD``; a bad loan loses ``lgd * EAD``.
     """
     y, p, ead = np.asarray(y, int), np.asarray(p, float), np.asarray(ead, float)
+    if not len(y) == len(p) == len(ead):
+        raise ValueError("y, p and ead must have the same length")
+    if len(y) == 0:
+        raise ValueError("strategy_table needs a non-empty portfolio")
     if cutoffs is None:
         cutoffs = np.round(np.linspace(0.01, 0.50, 50), 4)
     gain = np.where(y == 1, -lgd * ead, margin * ead)

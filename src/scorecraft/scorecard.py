@@ -17,6 +17,7 @@ BASE_ODDS = 50  # good:bad odds that map to BASE_SCORE
 PDO = 20  # points to double the odds
 FACTOR = PDO / np.log(2)
 OFFSET = BASE_SCORE - FACTOR * np.log(BASE_ODDS)
+PD_EPS = 1e-9  # PD of exactly 0 or 1 would give an infinite score
 
 
 @dataclass
@@ -29,7 +30,7 @@ class ScorecardModel:
 
 def score_from_pd(pd_bad) -> np.ndarray:
     """Score = OFFSET + FACTOR * ln(good:bad odds). Higher PD -> lower score."""
-    p = np.asarray(pd_bad, dtype=float)
+    p = np.clip(np.asarray(pd_bad, dtype=float), PD_EPS, 1 - PD_EPS)
     return OFFSET + FACTOR * np.log((1 - p) / p)
 
 

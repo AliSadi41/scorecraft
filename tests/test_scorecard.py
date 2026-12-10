@@ -103,3 +103,9 @@ def test_empty_missing_bin_has_no_default_rate(model):
     t = sc.points_table(model)
     empty = t[t["count"] == 0]
     assert empty["event_rate"].isna().all()
+
+
+def test_score_from_pd_is_finite_at_extremes():
+    s = sc.score_from_pd([0.0, 1.0])
+    assert np.isfinite(s).all()
+    assert s[0] > s[1]

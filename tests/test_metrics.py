@@ -95,3 +95,20 @@ def test_fairness_table():
     assert t.loc["B", "adverse_impact_ratio"] == pytest.approx(0.5)
     assert t.loc["A", "bad_rate_approved"] == pytest.approx(0.5)
     assert t.loc["B", "n"] == 3
+
+
+def test_psi_empty_raises():
+    with pytest.raises(ValueError, match="empty"):
+        m.psi([], [0.1])
+    with pytest.raises(ValueError, match="empty"):
+        m.psi([0.1], [])
+
+
+def test_strategy_empty_raises():
+    with pytest.raises(ValueError, match="empty"):
+        m.strategy_table([], [], [])
+
+
+def test_strategy_length_mismatch_raises():
+    with pytest.raises(ValueError, match="same length"):
+        m.strategy_table([0, 1, 0], [0.1, 0.2], [1.0, 1.0, 1.0])

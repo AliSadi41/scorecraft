@@ -34,3 +34,22 @@ def test_unseen_category_becomes_nan(splits):
     assert isinstance(col.dtype, pd.CategoricalDtype)
     assert col.isna().all()
     assert list(splits["train"].X["NAME_CONTRACT_TYPE"].cat.categories) == ["Cash loans"]
+
+
+def test_apply_categories_matches_train_levels():
+    from scorecraft.dataset import apply_categories
+
+    df = pd.DataFrame({"C": ["a", "zz", None], "N": [1, 2, 3]})
+    out = apply_categories(df, {"C": ["a", "b"]})
+    assert list(out["C"].cat.categories) == ["a", "b"]
+    assert out["C"].iloc[0] == "a"
+    assert out["C"].iloc[1:].isna().all()
+    assert df["C"].iloc[1] == "zz"  # input untouched
+
+
+def test_train_categories_from_train_rows_only():
+    from scorecraft.dataset import train_categories
+
+    df = pd.DataFrame({"C": ["b", "a", "x"], "N": [1, 2, 3]})
+    cats = train_categories(df, pd.Series([True, True, False]))
+    assert cats == {"C": ["a", "b"]}
