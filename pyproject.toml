@@ -19,6 +19,7 @@ dependencies = [
     "mlflow-skinny>=3.18.0",
     "optuna>=5.1.0",
     "ortools>=9.4,<10",
+    "pydantic>=2",
 ]
 
 [dependency-groups]
