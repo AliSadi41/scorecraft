@@ -1,0 +1,7 @@
+*
+!requirements-serve.txt
+!src/scorecraft/__init__.py
+!src/scorecraft/paths.py
+!src/scorecraft/serving/
+!models/demo_scorecard.json
+**/__pycache__

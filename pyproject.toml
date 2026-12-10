@@ -23,7 +23,18 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=8",
+    "ruff>=0.6",
+]
+serve = [
+    "fastapi>=0.165.2",
+    "uvicorn>=0.56.0",
+]
+
+[tool.uv]
+default-groups = ["dev", "serve"]
 
 [build-system]
 requires = ["uv_build>=0.13.8,<0.14.0"]

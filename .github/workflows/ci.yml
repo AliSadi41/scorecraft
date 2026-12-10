@@ -15,3 +15,28 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t scorecraft-api .
+      - run: docker run -d --name api -p 8000:8000 scorecraft-api
+      - name: Wait for /health
+        run: |
+          for i in $(seq 30); do
+            curl -sf localhost:8000/health && exit 0
+            sleep 1
+          done
+          docker logs api
+          exit 1
+      - name: Score an example application
+        run: |
+          curl -sf -X POST localhost:8000/score \
+            -H 'Content-Type: application/json' \
+            -d '{"age_years": 40, "employed_years": 8, "income": 200000,
+                 "credit_amount": 500000, "annuity": 25000, "goods_price": 450000,
+                 "education": "Higher education", "income_type": "Working",
+                 "contract_type": "Cash loans", "region_rating": 2, "external_score": 0.55,
+                 "bureau_active_loans": 2, "bureau_debt_ratio": 0.4,
+                 "prev_refused_share": 0.0, "late_payment_share": 0.05}'

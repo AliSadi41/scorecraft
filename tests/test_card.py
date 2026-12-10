@@ -124,3 +124,21 @@ def test_merged_category_groups_export_and_score(tmp_path):
     p = sc.predict_pd(model, X.iloc[:200])
     for r, pi in zip(rows(X.iloc[:200]), p, strict=True):
         assert abs(card.score(r).pd - pi) < 1e-9
+
+
+def test_missing_bin_is_not_a_reason_target():
+    """A best-scoring Missing bin ("no history") is not something an applicant can reach."""
+    from scorecraft.serving.card import Card
+
+    feature = {
+        "name": "X",
+        "reason": "X is risky",
+        "kind": "numeric",
+        "splits": [0.5],
+        "points": [10.0, 20.0],
+        "missing_points": 30.0,
+    }
+    card = Card(1, {"base_score": 600, "base_odds": 50, "pdo": 20}, 0.2, {}, [feature])
+    assert card.score({"X": 0.7}).reasons == []
+    assert card.score({"X": None}).reasons == []
+    assert card.score({"X": 0.2}).reasons == ["X is risky"]

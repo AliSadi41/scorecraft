@@ -60,8 +60,8 @@ class Card:
         pd = 1 / (1 + math.exp((total - self.offset) / self.factor))
         lost = []
         for f in self.features:
-            best = max([*f["points"], f["missing_points"]])
-            loss = best - points[f["name"]]
+            # Best attainable points: a Missing bin ("no history") is not a target to reach.
+            loss = max(0.0, max(f["points"]) - points[f["name"]])
             if loss > 1e-9:
                 lost.append((loss, f["reason"]))
         reasons: list[str] = []

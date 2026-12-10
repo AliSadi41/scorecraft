@@ -1,6 +1,7 @@
 """Reason codes: the top factors that pushed an applicant's risk up.
 
-- Scorecard: points lost per feature = best points of that feature - points received.
+- Scorecard: points lost per feature = best points of that feature (Missing bin excluded)
+  - points received.
 - LightGBM: SHAP contributions (log-odds) that increase the predicted risk.
 """
 
@@ -25,7 +26,9 @@ def _top_positive(contrib: pd.DataFrame, top: int) -> list[list[str]]:
 
 
 def scorecard_reasons(model: sc.ScorecardModel, X: pd.DataFrame, top: int = 4) -> list[list[str]]:
-    best = sc.points_table(model).groupby("feature")["points"].max()
+    table = sc.points_table(model)
+    # Best attainable points: a Missing bin ("no history") is not a target to reach.
+    best = table[table["bin"] != "Missing"].groupby("feature")["points"].max()
     pts = sc.applicant_points(model, X)
     loss = best[model.features] - pts[model.features]
     return _top_positive(loss, top)
