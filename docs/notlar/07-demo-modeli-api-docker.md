@@ -59,6 +59,20 @@ en iyi puan yalnız gerçek binlerden alınır, çünkü "geçmişin olmaması" 
 hedef değil. Aynı kural `explain.scorecard_reasons`'a da uygulandı. Not: `reports/model_report.md`
 içindeki gerekçe tablosu eski kuralla üretilmişti; bir sonraki `train` çalıştırmasında güncellenir.
 
+Son incelemede ikinci bir sorun çıktı: büro kaydı olmayan birine "High outstanding debt on other
+credits" yazıyordu. Bunun nedeni Missing bininin puanının en iyi bandın altında kalmasıydı. Eksik
+değer için artık ayrı bir metin var: "No credit bureau debt information", "No goods price given"
+gibi (`reasons.MISSING_REASON_TEXT`). Gerekçe, başvuranın vermediği bir bilgiyi olgu gibi
+söylememeli.
+
+## Girdi kenar durumları: NaN ve Infinity
+JSON standardında `NaN` ve `Infinity` yok, ama Python'un JSON ayrıştırıcısı bunları kabul ediyor.
+İki sorun vardı:
+- `Infinity` ve `1e309` (taşma → sonsuz) kabul ediliyordu, oranlar sonsuz ya da 0 oluyordu.
+  Çözüm: `allow_inf_nan=False`.
+- Bu sefer de 422 yanıtı reddedilen değeri geri yazmaya çalışıyor, NaN geçerli JSON olmadığı için
+  500 dönüyordu. Çözüm: hata yanıtında yalnız alan ve mesaj kalıyor, girdinin kendisi yazılmıyor.
+
 ## Docker
 - `python:3.12-slim` taban, yalnız `requirements-serve.txt` (FastAPI, uvicorn, pydantic; sürümler
   `uv export` ile kilit dosyasından).
