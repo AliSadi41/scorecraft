@@ -142,3 +142,37 @@ def test_missing_bin_is_not_a_reason_target():
     assert card.score({"X": 0.7}).reasons == []
     assert card.score({"X": None}).reasons == []
     assert card.score({"X": 0.2}).reasons == ["X is risky"]
+
+
+def _one_feature_card(kind_spec: dict):
+    from scorecraft.serving.card import Card
+
+    feature = {
+        "name": "X",
+        "reason": "X is risky",
+        "missing_reason": "No X information",
+        "missing_points": 5.0,
+        **kind_spec,
+    }
+    return Card(1, {"base_score": 600, "base_odds": 50, "pdo": 20}, 0.2, {}, [feature])
+
+
+def test_missing_value_gets_missing_reason():
+    card = _one_feature_card({"kind": "numeric", "splits": [0.5], "points": [10.0, 20.0]})
+    assert card.score({"X": None}).reasons == ["No X information"]
+    assert card.score({"X": 0.2}).reasons == ["X is risky"]
+
+
+def test_unseen_category_gets_missing_reason():
+    card = _one_feature_card(
+        {"kind": "categorical", "groups": [["a"], ["b"]], "points": [10.0, 20.0]}
+    )
+    assert card.score({"X": "qq"}).reasons == ["No X information"]
+
+
+def test_export_has_missing_reason(model):
+    from scorecraft.reasons import missing_reason_text
+
+    for f in export_card(model, 0.2, {})["features"]:
+        assert f["missing_reason"] == missing_reason_text(f["name"])
+        assert f["missing_reason"] != f["reason"]

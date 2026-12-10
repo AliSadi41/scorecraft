@@ -7,7 +7,7 @@ every bin, exactly as ``scorecard._points`` computes them; nothing row-level is 
 import numpy as np
 
 from scorecraft import scorecard as sc
-from scorecraft.reasons import reason_text
+from scorecraft.reasons import missing_reason_text, reason_text
 
 CARD_VERSION = 1
 
@@ -27,7 +27,7 @@ def _feature(model: sc.ScorecardModel, f: str, beta: float, alpha: float, k: int
         w = np.asarray(woe, dtype=float)
         return (-sc.FACTOR * (w * beta + alpha / k) + sc.OFFSET / k).tolist()
 
-    out = {"name": f, "reason": reason_text(f)}
+    out = {"name": f, "reason": reason_text(f), "missing_reason": missing_reason_text(f)}
     if bv.dtype == "categorical":
         groups = [[str(c) for c in g] for g in bv.splits]
         assert len(groups) == len(bins), f"{f}: groups and bins differ"

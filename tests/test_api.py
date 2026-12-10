@@ -7,6 +7,7 @@ from scorecraft import scorecard as sc
 from scorecraft.card_export import export_card
 from scorecraft.dataset import Split
 from scorecraft.serving.api import create_app
+from scorecraft.serving.applicant import DEMO_FEATURES
 from tests.fixtures.demo_data import make_demo_splits
 from tests.test_applicant import BASE
 
@@ -28,7 +29,10 @@ def client(card_path):
 def test_health(client):
     r = client.get("/health")
     assert r.status_code == 200
-    assert r.json() == {"status": "ok", "card_version": 1, "trained_on": "synthetic"}
+    body = r.json()
+    assert body["status"] == "ok" and body["card_version"] == 1
+    assert body["trained_on"] == "synthetic"
+    assert body["features_used"] and set(body["features_used"]) <= set(DEMO_FEATURES)
 
 
 def test_score_valid_applicant(client):
@@ -86,3 +90,12 @@ def test_missing_card_fails_at_startup(tmp_path):
 def test_card_path_from_environment(card_path, monkeypatch):
     monkeypatch.setenv("SCORECRAFT_CARD", str(card_path))
     assert TestClient(create_app()).get("/health").status_code == 200
+
+
+@pytest.mark.parametrize("bad", ["NaN", "Infinity", "-Infinity", "1e309"])
+@pytest.mark.parametrize("field", ["income", "credit_amount", "external_score"])
+def test_non_finite_numbers_return_422(client, bad, field):
+    body = json.dumps({**BASE, field: "__BAD__"}).replace('"__BAD__"', bad)
+    r = client.post("/score", content=body, headers={"Content-Type": "application/json"})
+    assert r.status_code == 422
+    assert field in json.dumps(r.json()["detail"])

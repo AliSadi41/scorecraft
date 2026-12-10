@@ -16,6 +16,7 @@ from pydantic import ValidationError  # noqa: E402
 from scorecraft.serving.applicant import (  # noqa: E402
     CONTRACT_TYPES,
     EDUCATION,
+    FIELD_FEATURES,
     INCOME_TYPES,
     Applicant,
     to_features,
@@ -123,9 +124,14 @@ def fill(example: dict) -> None:
     st.session_state.pop("result", None)
 
 
-def form_values() -> dict:
+UNUSED = " · not used by this card"
+
+
+def form_values(used: set[str]) -> dict:
     values = {}
     for name, (label, kind, extra) in FIELDS.items():
+        if not set(FIELD_FEATURES[name]) & used:
+            label += UNUSED
         opts = {k: v for k, v in extra.items() if k != "none"}
         if kind == "select":
             values[name] = st.selectbox(label, key=name, **opts)
@@ -148,9 +154,15 @@ b1, b2, _ = st.columns([1, 1, 2])
 b1.button("Low-risk example", on_click=fill, args=(EXAMPLES["low"],), width="stretch")
 b2.button("High-risk example", on_click=fill, args=(EXAMPLES["high"],), width="stretch")
 
+used = {f["name"] for f in card().features}
+st.caption(
+    f"Fields marked “{UNUSED.strip(' ·')}” do not change the score: the published demo card "
+    f"keeps the {len(used)} most predictive of its 18 candidate characteristics."
+)
+
 left, right = st.columns([1, 1], gap="large")
 with left, st.form("application"):
-    values = form_values()
+    values = form_values(used)
     submitted = st.form_submit_button("Score application", type="primary")
 
 if submitted:

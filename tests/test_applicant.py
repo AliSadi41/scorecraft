@@ -78,3 +78,10 @@ def test_missing_goods_price_gives_null_ratio():
 def test_invalid_input_rejected(change):
     with pytest.raises(pydantic.ValidationError):
         Applicant(**{**BASE, **change})
+
+
+def test_field_features_cover_schema():
+    from scorecraft.serving.applicant import FIELD_FEATURES
+
+    assert set(FIELD_FEATURES) == set(Applicant.model_fields)
+    assert set().union(*FIELD_FEATURES.values()) == set(DEMO_FEATURES)

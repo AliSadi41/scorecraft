@@ -40,9 +40,28 @@ DEMO_FEATURES: tuple[str, ...] = (
     "INST_SHARE_LATE",
 )
 
+# Which model features each form field feeds (to tell users which fields a card ignores).
+FIELD_FEATURES: dict[str, tuple[str, ...]] = {
+    "age_years": ("AGE_YEARS",),
+    "employed_years": ("EMPLOYED_YEARS", "FLAG_EMPLOYED_ANOM"),
+    "income": ("CREDIT_INCOME_RATIO", "ANNUITY_INCOME_RATIO"),
+    "credit_amount": ("CREDIT_INCOME_RATIO", "CREDIT_GOODS_RATIO", "CREDIT_TERM"),
+    "annuity": ("ANNUITY_INCOME_RATIO", "CREDIT_TERM"),
+    "goods_price": ("CREDIT_GOODS_RATIO",),
+    "education": ("NAME_EDUCATION_TYPE",),
+    "income_type": ("NAME_INCOME_TYPE",),
+    "contract_type": ("NAME_CONTRACT_TYPE",),
+    "region_rating": ("REGION_RATING_CLIENT_W_CITY",),
+    "external_score": ("EXT_SOURCE_MEAN",),
+    "bureau_active_loans": ("BUR_N_ACTIVE", "HAS_BUREAU", "BUR_DEBT_CREDIT_RATIO"),
+    "bureau_debt_ratio": ("BUR_DEBT_CREDIT_RATIO",),
+    "prev_refused_share": ("PREV_REFUSED_SHARE", "HAS_PREV"),
+    "late_payment_share": ("INST_SHARE_LATE",),
+}
+
 
 class Applicant(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     age_years: float = Field(ge=18, le=75, description="Age in years")
     employed_years: float | None = Field(

@@ -34,13 +34,16 @@ def _best_row(card, X):
 def test_first_reason_is_biggest_point_loss(card, data):
     X = data["valid"].X.head(50)
     pts = sc.applicant_points(card, X)
-    best = sc.points_table(card).groupby("feature")["points"].max()
+    table = sc.points_table(card)
+    best = table[table["bin"] != "Missing"].groupby("feature")["points"].max()
     loss = best[card.features] - pts[card.features]
     reasons = explain.scorecard_reasons(card, X, top=4)
     for i in range(len(X)):
         top_feature = loss.iloc[i].idxmax()
         if loss.iloc[i].max() > 1e-9:
-            assert reasons[i][0] == explain.reason_text(top_feature)
+            missing = pd.isna(X[top_feature].iloc[i])
+            text = explain.missing_reason_text if missing else explain.reason_text
+            assert reasons[i][0] == text(top_feature)
         assert len(reasons[i]) <= 4
 
 

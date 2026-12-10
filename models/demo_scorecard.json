@@ -4,6 +4,7 @@
   {
    "kind": "numeric",
    "missing_points": 73.36605566204983,
+   "missing_reason": "No external credit score available",
    "name": "EXT_SOURCE_MEAN",
    "points": [
     39.24990685281793,
@@ -35,6 +36,7 @@
   {
    "kind": "numeric",
    "missing_points": 79.08958268932508,
+   "missing_reason": "Employment details not available",
    "name": "EMPLOYED_YEARS",
    "points": [
     63.62730516845979,
@@ -56,6 +58,7 @@
   {
    "kind": "numeric",
    "missing_points": 79.67348033467364,
+   "missing_reason": "No previous applications",
    "name": "PREV_REFUSED_SHARE",
    "points": [
     71.27869443370277,
@@ -75,6 +78,7 @@
   {
    "kind": "numeric",
    "missing_points": 79.29220669059826,
+   "missing_reason": "No instalment payment history",
    "name": "INST_SHARE_LATE",
    "points": [
     71.82322762785614,
@@ -109,6 +113,7 @@
    ],
    "kind": "categorical",
    "missing_points": 69.93529083393074,
+   "missing_reason": "Income type not stated",
    "name": "NAME_INCOME_TYPE",
    "points": [
     73.6701918032758,
@@ -121,6 +126,7 @@
   {
    "kind": "numeric",
    "missing_points": 66.6433962620927,
+   "missing_reason": "No credit bureau debt information",
    "name": "BUR_DEBT_CREDIT_RATIO",
    "points": [
     76.89671674874627,
@@ -153,6 +159,7 @@
    ],
    "kind": "categorical",
    "missing_points": 69.93529083393074,
+   "missing_reason": "Education level not stated",
    "name": "NAME_EDUCATION_TYPE",
    "points": [
     77.99631214070644,
@@ -164,6 +171,7 @@
   {
    "kind": "numeric",
    "missing_points": 64.00433452292316,
+   "missing_reason": "No goods price given",
    "name": "CREDIT_GOODS_RATIO",
    "points": [
     77.37162327199161,

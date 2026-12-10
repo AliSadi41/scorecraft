@@ -56,3 +56,20 @@ def test_invalid_application_shows_error():
     assert not at.exception
     assert any("annuity" in e.value for e in at.error)
     assert not at.metric
+
+
+def test_fields_unused_by_card_are_marked():
+    import json
+
+    used = {
+        f["name"]
+        for f in json.loads(
+            Path(APP).parents[1].joinpath("models", "demo_scorecard.json").read_text()
+        )["features"]
+    }
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    income = at.number_input(key="income").label
+    ext = at.number_input(key="external_score").label
+    assert ("CREDIT_INCOME_RATIO" in used) or "not used by this card" in income
+    assert "EXT_SOURCE_MEAN" in used and "not used by this card" not in ext
+    assert any("not used" in c.value for c in at.caption)

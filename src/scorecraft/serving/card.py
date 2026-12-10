@@ -27,15 +27,16 @@ def _is_missing(x) -> bool:
     return x is None or (isinstance(x, float) and math.isnan(x))
 
 
-def _bin_points(feature: dict, x) -> float:
+def _bin_points(feature: dict, x) -> tuple[float, bool]:
+    """Points of the applicant's bin and whether that is the Missing bin."""
     if _is_missing(x):
-        return feature["missing_points"]
+        return feature["missing_points"], True
     if feature["kind"] == "numeric":
-        return feature["points"][bisect_right(feature["splits"], float(x))]  # bins are [lo, hi)
+        return feature["points"][bisect_right(feature["splits"], float(x))], False  # [lo, hi)
     for group, pts in zip(feature["groups"], feature["points"], strict=True):
         if str(x) in group:
-            return pts
-    return feature["missing_points"]  # category never seen in training
+            return pts, False
+    return feature["missing_points"], True  # category never seen in training
 
 
 @dataclass
@@ -55,7 +56,8 @@ class Card:
         return self.scale["base_score"] - self.factor * math.log(self.scale["base_odds"])
 
     def score(self, features: dict, top: int = 4) -> Decision:
-        points = {f["name"]: _bin_points(f, features.get(f["name"])) for f in self.features}
+        binned = {f["name"]: _bin_points(f, features.get(f["name"])) for f in self.features}
+        points = {name: pts for name, (pts, _) in binned.items()}
         total = sum(points.values())
         pd = 1 / (1 + math.exp((total - self.offset) / self.factor))
         lost = []
@@ -63,7 +65,10 @@ class Card:
             # Best attainable points: a Missing bin ("no history") is not a target to reach.
             loss = max(0.0, max(f["points"]) - points[f["name"]])
             if loss > 1e-9:
-                lost.append((loss, f["reason"]))
+                missing = binned[f["name"]][1]
+                lost.append(
+                    (loss, f.get("missing_reason", f["reason"]) if missing else f["reason"])
+                )
         reasons: list[str] = []
         for _, text in sorted(lost, key=lambda t: -t[0]):
             if text not in reasons:  # two features can share one customer-facing reason

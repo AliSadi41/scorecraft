@@ -59,3 +59,31 @@ REASON_TEXT: dict[str, str] = {
 
 def reason_text(feature: str) -> str:
     return REASON_TEXT.get(feature, feature)
+
+
+# Reason shown when the applicant's value is missing (or a category the model never saw):
+# the adverse text ("High outstanding debt ...") would state a fact the applicant never gave.
+MISSING_REASON_TEXT: dict[str, str] = {
+    "EXT_SOURCE_MEAN": "No external credit score available",
+    "EXT_SOURCE_1": "No external credit score available (source 1)",
+    "EXT_SOURCE_2": "No external credit score available (source 2)",
+    "EXT_SOURCE_3": "No external credit score available (source 3)",
+    "EMPLOYED_YEARS": "Employment details not available",
+    "DAYS_EMPLOYED": "Employment details not available",
+    "CREDIT_GOODS_RATIO": "No goods price given",
+    "AMT_GOODS_PRICE": "No goods price given",
+    "BUR_DEBT_CREDIT_RATIO": "No credit bureau debt information",
+    "BUR_DAYS_LAST_CREDIT": "No credit bureau history",
+    "PREV_REFUSED_SHARE": "No previous applications",
+    "PREV_MEAN_APP_CREDIT_RATIO": "No previous applications",
+    "INST_SHARE_LATE": "No instalment payment history",
+    "CC_MEAN_UTILIZATION": "No credit card history",
+    "OCCUPATION_TYPE": "Occupation not stated",
+    "ORGANIZATION_TYPE": "Employer sector not stated",
+    "NAME_EDUCATION_TYPE": "Education level not stated",
+    "NAME_INCOME_TYPE": "Income type not stated",
+}
+
+
+def missing_reason_text(feature: str) -> str:
+    return MISSING_REASON_TEXT.get(feature, f"Information not available: {reason_text(feature)}")
