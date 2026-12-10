@@ -1,6 +1,6 @@
 # Scorecraft — Credit Risk Scorecard
 
-**Model card:** [`reports/model_card.md`](reports/model_card.md)
+**Live demo:** [scorecraft.streamlit.app](https://scorecraft.streamlit.app) · **Model card:** [`reports/model_card.md`](reports/model_card.md)
 
 ![Demo](reports/figures/demo.png)
 
