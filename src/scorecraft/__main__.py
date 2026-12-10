@@ -5,7 +5,7 @@ import argparse
 import pandas as pd
 
 from scorecraft import data
-from scorecraft.dataset import load_splits
+from scorecraft.dataset import load_kaggle_test, load_splits
 from scorecraft.features import build_features
 from scorecraft.paths import DATA_PARQUET, DATA_PROCESSED, MODELS_DIR, REPORTS_DIR
 from scorecraft.split import make_split
@@ -23,6 +23,7 @@ def main(argv: list[str] | None = None) -> None:
     tr.add_argument("--margin", type=float, default=0.15, help="interest margin of a good loan")
     dc = sub.add_parser("demo-card", help="publishable demo scorecard -> models/")
     dc.add_argument("--n", type=int, default=50_000, help="number of synthetic applicants")
+    sub.add_parser("submit", help="Kaggle submission from the LightGBM model")
     args = parser.parse_args(argv)
 
     if args.command == "download":
@@ -69,6 +70,16 @@ def main(argv: list[str] | None = None) -> None:
             f"cut-off {summary['cutoff_pd']:.2f}"
         )
         print(f"card: {path}\nreport: {md}")
+    elif args.command == "submit":
+        import joblib
+
+        from scorecraft.gbm import predict_pd
+
+        model = joblib.load(DATA_PROCESSED / "models" / "lightgbm.joblib")
+        X, ids = load_kaggle_test()
+        out = DATA_PROCESSED / "submission.csv"
+        pd.DataFrame({"SK_ID_CURR": ids, "TARGET": predict_pd(model, X)}).to_csv(out, index=False)
+        print(f"{len(ids):,} rows -> {out}")
 
 
 if __name__ == "__main__":

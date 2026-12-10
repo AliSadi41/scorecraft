@@ -27,6 +27,10 @@ def categorical_columns(df: pd.DataFrame) -> list[str]:
     ]
 
 
+def feature_columns(features: pd.DataFrame) -> list[str]:
+    return [c for c in features.columns if c not in NON_FEATURE_COLS]
+
+
 def train_categories(df: pd.DataFrame, train_mask: pd.Series) -> dict[str, list]:
     """Sorted levels of every categorical column, as seen in the training rows."""
     mask = pd.Series(train_mask, index=df.index).astype(bool)
@@ -51,7 +55,7 @@ def make_splits(features: pd.DataFrame, split: pd.DataFrame) -> dict[str, Split]
     levels = train_categories(df.drop(columns="SPLIT"), df["SPLIT"] == "train")
     df = apply_categories(df, levels)
 
-    x_cols = [c for c in features.columns if c not in NON_FEATURE_COLS]
+    x_cols = feature_columns(features)
     out = {}
     for name in SPLITS:
         part = df[df["SPLIT"] == name]
@@ -67,3 +71,17 @@ def load_splits(processed_dir: Path = DATA_PROCESSED) -> dict[str, Split]:
     features = pd.read_parquet(Path(processed_dir) / "features.parquet")
     split = pd.read_parquet(Path(processed_dir) / "split.parquet")
     return make_splits(features, split)
+
+
+def load_kaggle_test(processed_dir: Path = DATA_PROCESSED) -> tuple[pd.DataFrame, pd.Series]:
+    """Unlabelled Kaggle test applications (``IS_TRAIN == 0``), aligned with the training X:
+    same columns in the same order, categories taken from the *train* split."""
+    features = pd.read_parquet(Path(processed_dir) / "features.parquet")
+    split = pd.read_parquet(Path(processed_dir) / "split.parquet")
+    train_ids = split.loc[split["SPLIT"] == "train", "SK_ID_CURR"]
+    levels = train_categories(features, features["SK_ID_CURR"].isin(train_ids))
+    test = features[features["IS_TRAIN"] == 0].sort_values("SK_ID_CURR")
+    test = apply_categories(test, levels)
+    return test[feature_columns(features)].reset_index(drop=True), test["SK_ID_CURR"].reset_index(
+        drop=True
+    )

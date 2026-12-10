@@ -53,3 +53,23 @@ def test_train_categories_from_train_rows_only():
     df = pd.DataFrame({"C": ["b", "a", "x"], "N": [1, 2, 3]})
     cats = train_categories(df, pd.Series([True, True, False]))
     assert cats == {"C": ["a", "b"]}
+
+
+def test_load_kaggle_test_aligned(fixture_parquet_dir, tmp_path):
+    from scorecraft.dataset import load_kaggle_test
+
+    features, _ = build_features(fixture_parquet_dir)
+    split = pd.DataFrame(
+        {"SK_ID_CURR": [100001, 100002, 100003], "SPLIT": ["train", "train", "valid"]}
+    )
+    features.to_parquet(tmp_path / "features.parquet", index=False)
+    split.to_parquet(tmp_path / "split.parquet", index=False)
+    train = make_splits(features, split)["train"]
+
+    X, ids = load_kaggle_test(tmp_path)
+    assert list(X.columns) == list(train.X.columns)
+    assert len(X) == (features["IS_TRAIN"] == 0).sum() > 0
+    assert set(ids) == set(features.loc[features["IS_TRAIN"] == 0, "SK_ID_CURR"])
+    for c in X.columns:
+        if isinstance(train.X[c].dtype, pd.CategoricalDtype):
+            assert list(X[c].cat.categories) == list(train.X[c].cat.categories)
