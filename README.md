@@ -164,6 +164,12 @@ Requires [uv](https://docs.astral.sh/uv/) and a Kaggle API token
 
 ```bash
 uv sync
+uv run pre-commit install              # ruff check + format on every commit
+
+# one command, end to end (skips the download if data/raw is complete):
+uv run python -m scorecraft all
+
+# or step by step:
 uv run python -m scorecraft download   # ~690 MB into data/raw
 uv run python -m scorecraft parquet
 uv run python -m scorecraft features

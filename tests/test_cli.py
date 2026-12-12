@@ -43,3 +43,42 @@ def test_cli_submit(tmp_path, monkeypatch):
     assert list(sub.columns) == ["SK_ID_CURR", "TARGET"]
     assert len(sub) == len(d["test"].ids)
     assert sub["TARGET"].between(0, 1).all()
+
+
+def test_cli_all_runs_steps_in_order(monkeypatch):
+    calls = []
+    real_main = cli.main
+
+    def spy(argv=None):
+        if argv and argv[0] == "all":
+            return real_main(argv)
+        calls.append(argv)
+
+    monkeypatch.setattr(cli, "main", spy)
+    monkeypatch.setattr(cli.data, "missing_raw_files", lambda _: ["application_train.csv"])
+    cli.main(["all", "--trials", "2", "--n", "100"])
+    assert [c[0] for c in calls] == [
+        "download",
+        "parquet",
+        "features",
+        "split",
+        "train",
+        "demo-card",
+    ]
+    assert calls[4] == ["train", "--trials", "2", "--margin", "0.15"]
+    assert calls[5] == ["demo-card", "--n", "100"]
+
+
+def test_cli_all_skips_download_when_raw_present(monkeypatch):
+    calls = []
+    real_main = cli.main
+
+    def spy(argv=None):
+        if argv and argv[0] == "all":
+            return real_main(argv)
+        calls.append(argv)
+
+    monkeypatch.setattr(cli, "main", spy)
+    monkeypatch.setattr(cli.data, "missing_raw_files", lambda _: [])
+    cli.main(["all"])
+    assert calls[0] == ["parquet"]

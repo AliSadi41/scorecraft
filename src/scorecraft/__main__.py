@@ -24,7 +24,30 @@ def main(argv: list[str] | None = None) -> None:
     dc = sub.add_parser("demo-card", help="publishable demo scorecard -> models/")
     dc.add_argument("--n", type=int, default=50_000, help="number of synthetic applicants")
     sub.add_parser("submit", help="Kaggle submission from the LightGBM model")
+    al = sub.add_parser(
+        "all", help="end to end: download -> parquet -> features -> split -> train -> demo-card"
+    )
+    al.add_argument("--trials", type=int, default=30, help="Optuna trials for LightGBM")
+    al.add_argument("--margin", type=float, default=0.15, help="interest margin of a good loan")
+    al.add_argument("--n", type=int, default=50_000, help="number of synthetic applicants")
     args = parser.parse_args(argv)
+
+    if args.command == "all":
+        steps = [
+            ["parquet"],
+            ["features"],
+            ["split"],
+            ["train", "--trials", str(args.trials), "--margin", str(args.margin)],
+            ["demo-card", "--n", str(args.n)],
+        ]
+        if data.missing_raw_files(data.DATA_RAW):
+            steps.insert(0, ["download"])
+        else:
+            print("== download: raw files already present, skipped")
+        for step in steps:
+            print(f"== {step[0]}")
+            main(step)
+        return
 
     if args.command == "download":
         data.download()
