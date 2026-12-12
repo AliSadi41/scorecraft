@@ -72,11 +72,11 @@ Adverse impact ratio = group approval rate / highest group approval rate; below 
 
 | Main reason | Share of declines |
 |---|---|
-| Low external credit score (source 3) | 52.1% |
+| Low external credit score (source 3) | 51.3% |
 | Low external credit score (source 2) | 43.9% |
 | Low external credit score (source 1) | 2.7% |
 | Low external credit bureau scores | 1.0% |
-| High credit card utilisation | 0.2% |
+| No external credit score available (source 3) | 0.8% |
 
 **LightGBM**
 
